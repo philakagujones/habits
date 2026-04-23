@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Habits">
+<meta name="theme-color" content="#f7f5f0">
+<title>Habits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --text: #1a1814;
+    --muted: #8a8680;
+    --border: #e8e4dc;
+    --accent: #2d5a27;
+    --dot-empty: #e8e4dc;
+    --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141210;
+      --card: #1e1c18;
+      --text: #f0ede6;
+      --muted: #6b6760;
+      --border: #2a2820;
+      --accent: #5a9e52;
+      --dot-empty: #2a2820;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); overscroll-behavior: none; }
+  body { display: flex; flex-direction: column; max-width: 430px; margin: 0 auto; }
+
+  /* HEADER */
+  .header { padding: 52px 24px 16px; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .day-name { font-family: 'DM Serif Display', serif; font-size: 42px; line-height: 1; color: var(--text); }
+  .date-block { text-align: right; }
+  .date-month { font-size: 13px; color: var(--muted); font-weight: 300; }
+  .date-year { font-size: 22px; font-weight: 300; color: var(--muted); }
+  .quote { font-family: 'DM Serif Display', serif; font-style: italic; font-size: 14px; color: var(--muted); line-height: 1.6; margin-top: 20px; padding: 0 4px; }
+
+  /* SCROLL AREA */
+  .scroll-area { flex: 1; overflow-y: auto; padding: 8px 16px 120px; scrollbar-width: none; }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* HABIT CARD */
+  .habit-card { background: var(--card); border-radius: var(--radius); padding: 18px; margin-bottom: 12px; border: 1px solid var(--border); }
+  .habit-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .habit-left { display: flex; align-items: center; gap: 10px; }
+  .habit-emoji { font-size: 20px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--bg); }
+  .habit-name { font-size: 16px; font-weight: 500; }
+  .habit-streak { font-size: 12px; color: var(--muted); font-weight: 300; margin-top: 1px; }
+  .habit-right { display: flex; align-items: center; gap: 10px; }
+  .streak-count { font-size: 13px; color: var(--muted); }
+  .check-btn { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+  .check-btn.done { background: var(--habit-color, var(--accent)); border-color: var(--habit-color, var(--accent)); }
+  .check-btn svg { width: 16px; height: 16px; stroke: var(--muted); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.2s; }
+  .check-btn.done svg { stroke: white; }
+
+  /* DOT GRID */
+  .dot-grid { display: flex; flex-direction: column; gap: 3px; }
+  .dot-row { display: flex; gap: 3px; }
+  .dot-month-labels { display: flex; margin-bottom: 4px; }
+  .dot-month-label { font-size: 9px; color: var(--muted); font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dot-empty); flex-shrink: 0; transition: background 0.3s; cursor: default; }
+  .dot.filled { background: var(--habit-color, var(--accent)); }
+  .dot.today-dot { outline: 2px solid var(--habit-color, var(--accent)); outline-offset: 1px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 12px 0 28px; z-index: 100; }
+  .nav-btn { background: none; border: none; cursor: pointer; padding: 8px 20px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); font-family: 'DM Sans', sans-serif; transition: color 0.2s; }
+  .nav-btn.active { color: var(--text); }
+  .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ADD HABIT MODAL */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--card); border-radius: 24px 24px 0 0; padding: 24px; width: 100%; max-width: 430px; padding-bottom: 40px; }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 24px; margin-bottom: 20px; }
+  .modal label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px; font-weight: 400; }
+  .modal input[type=text] { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 16px; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); margin-bottom: 16px; outline: none; }
+  .modal input[type=text]:focus { border-color: var(--accent); }
+  .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-bottom: 16px; }
+  .emoji-opt { font-size: 22px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 10px; cursor: pointer; border: 2px solid transparent; transition: border-color 0.15s, background 0.15s; background: var(--bg); }
+  .emoji-opt.selected { border-color: var(--accent); }
+  .color-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .color-opt { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: border-color 0.15s; }
+  .color-opt.selected { border-color: var(--text); }
+  .modal-actions { display: flex; gap: 10px; }
+  .btn-cancel { flex: 1; padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: transparent; font-size: 15px; font-family: 'DM Sans', sans-serif; color: var(--muted); cursor: pointer; }
+  .btn-save { flex: 2; padding: 14px; border-radius: 14px; border: none; background: var(--accent); color: white; font-size: 15px; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+
+  /* SETTINGS */
+  .settings-list { padding: 16px; }
+  .settings-title { font-family: 'DM Serif Display', serif; font-size: 32px; padding: 52px 24px 16px; }
+  .setting-item { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .setting-label { font-size: 15px; }
+  .setting-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .delete-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid #e24b4a; color: #e24b4a; background: transparent; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+
+  /* STATS VIEW */
+  .stats-title { font-family: 'DM Serif Display', serif; font-size: 32px; padding: 52px 24px 16px; }
+  .stat-card { background: var(--card); border-radius: var(--radius); padding: 18px; margin-bottom: 12px; border: 1px solid var(--border); }
+  .stat-habit-name { font-size: 16px; font-weight: 500; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .stat-row { display: flex; gap: 8px; }
+  .stat-box { flex: 1; background: var(--bg); border-radius: 12px; padding: 12px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 500; }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 60px 24px; }
+  .empty-state p { color: var(--muted); font-size: 15px; line-height: 1.6; }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<!-- HOME VIEW -->
+<div id="view-home" class="view active">
+  <div class="header">
+    <div class="header-top">
+      <div class="day-name" id="day-name">Thursday</div>
+      <div class="date-block">
+        <div class="date-month" id="date-month">April 23</div>
+        <div class="date-year" id="date-year">2026</div>
+      </div>
+    </div>
+    <div class="quote" id="daily-quote"></div>
+  </div>
+  <div class="scroll-area" id="habits-list"></div>
+</div>
+
+<!-- STATS VIEW -->
+<div id="view-stats" class="view">
+  <div class="stats-title">Overview</div>
+  <div class="scroll-area" id="stats-list"></div>
+</div>
+
+<!-- SETTINGS VIEW -->
+<div id="view-settings" class="view">
+  <div class="settings-title">Habits</div>
+  <div class="settings-list" id="settings-list"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="switchView('home')">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Today
+  </button>
+  <button class="nav-btn" id="nav-add" onclick="openAddModal()">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Add
+  </button>
+  <button class="nav-btn" id="nav-stats" onclick="switchView('stats')">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Stats
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="switchView('settings')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    Manage
+  </button>
+</nav>
+
+<!-- ADD MODAL -->
+<div class="modal-backdrop" id="add-modal">
+  <div class="modal">
+    <div class="modal-title">New Habit</div>
+    <label>Name</label>
+    <input type="text" id="habit-name-input" placeholder="e.g. Morning walk" maxlength="30">
+    <label>Icon</label>
+    <div class="emoji-grid" id="emoji-grid"></div>
+    <label>Color</label>
+    <div class="color-grid" id="color-grid"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveHabit()">Save Habit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EMOJIS = ['⭐','💪','📖','🧘','🏃','🎯','💧','🥗','🎸','✍️','🧹','💊','🐕','🚲','🌱','🙏','🛏','🧠','❤️','🎨','📝','🏋','☕','🌅'];
+const COLORS = ['#2d5a27','#185fa5','#993556','#854f0b','#3b6d11','#993c1d','#534ab7','#0f6e56','#a32d2d','#5f5e5a'];
+const QUOTES = [
+  "The only way to get better is to practice. The only way to practice is to do.",
+  "Small habits, compounded daily, lead to extraordinary results.",
+  "You don't rise to the level of your goals, you fall to the level of your systems.",
+  "Every action is a vote for the person you want to become.",
+  "It's not about perfection. It's about showing up.",
+  "Motivation gets you started. Habit keeps you going.",
+  "The secret to your future is hidden in your daily routine.",
+  "Success is the sum of small efforts, repeated day in and day out.",
+  "Don't break the chain.",
+  "Progress, not perfection."
+];
+
+let habits = JSON.parse(localStorage.getItem('habits_v2') || '[]');
+let completions = JSON.parse(localStorage.getItem('completions_v2') || '{}');
+let selectedEmoji = EMOJIS[0];
+let selectedColor = COLORS[0];
+let editingId = null;
+
+const today = new Date();
+const todayKey = dateKey(today);
+
+function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function save() {
+  localStorage.setItem('habits_v2', JSON.stringify(habits));
+  localStorage.setItem('completions_v2', JSON.stringify(completions));
+}
+
+// Header
+document.getElementById('day-name').textContent = today.toLocaleDateString('en-US', {weekday:'long'});
+document.getElementById('date-month').textContent = today.toLocaleDateString('en-US', {month:'long', day:'numeric'});
+document.getElementById('date-year').textContent = today.getFullYear();
+document.getElementById('daily-quote').textContent = '"' + QUOTES[today.getDate() % QUOTES.length] + '"';
+
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.getElementById('nav-' + (name === 'home' ? 'home' : name === 'stats' ? 'stats' : 'settings')).classList.add('active');
+  if (name === 'home') renderHome();
+  if (name === 'stats') renderStats();
+  if (name === 'settings') renderSettings();
+}
+
+// DOT GRID
+function buildDotGrid(habitId, color) {
+  const DOT = 10, GAP = 3, COL = DOT + GAP; // 13px per week column
+  const monthNames = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+  // Fill available card width exactly: body max 430, scroll padding 16px each side, card padding 18px each side
+  const availableWidth = Math.min(window.innerWidth, 430) - 32 - 36;
+  const numCols = Math.floor((availableWidth + GAP) / COL);
+
+  const end = new Date(today);
+  // Work back exactly numCols weeks from end (aligned to Sunday)
+  const start = new Date(end);
+  while (start.getDay() !== 0) start.setDate(start.getDate() - 1);
+  start.setDate(start.getDate() - (numCols - 1) * 7);
+
+  const days = [];
+  const d = new Date(start);
+  while (d <= end || days.length % 7 !== 0) {
+    days.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+    if (d > end && days.length % 7 === 0) break;
+  }
+
+  const weeks = [];
+  for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i+7));
+
+  // Place label only where the 1st of a month actually falls in the grid
+  const labelEntries = [];
+  weeks.forEach((week, wi) => {
+    week.forEach(day => {
+      if (day.getDate() === 1 && day <= end) {
+        labelEntries.push({ colIdx: wi, name: monthNames[day.getMonth()] });
+      }
+    });
+  });
+  const seenCols = new Set();
+  const uniqueLabels = labelEntries.filter(e => {
+    if (seenCols.has(e.colIdx)) return false;
+    seenCols.add(e.colIdx); return true;
+  });
+
+  const totalCols = weeks.length;
+  const totalWidth = totalCols * COL - GAP;
+
+  const labelRow = document.createElement('div');
+  labelRow.style.position = 'relative';
+  labelRow.style.height = '14px';
+  labelRow.style.marginBottom = '4px';
+  labelRow.style.width = totalWidth + 'px';
+
+  uniqueLabels.forEach(({ colIdx, name }) => {
+    const label = document.createElement('span');
+    label.textContent = name;
+    label.style.position = 'absolute';
+    label.style.left = (colIdx * COL) + 'px';
+    label.style.fontSize = '9px';
+    label.style.color = 'var(--muted)';
+    label.style.fontWeight = '400';
+    label.style.whiteSpace = 'nowrap';
+    label.style.lineHeight = '14px';
+    labelRow.appendChild(label);
+  });
+
+  // Dot grid
+  const grid = document.createElement('div');
+  grid.style.display = 'flex';
+  grid.style.gap = GAP + 'px';
+
+  weeks.forEach(week => {
+    const col = document.createElement('div');
+    col.style.display = 'flex';
+    col.style.flexDirection = 'column';
+    col.style.gap = GAP + 'px';
+    week.forEach(day => {
+      const dot = document.createElement('div');
+      dot.className = 'dot';
+      const k = dateKey(day);
+      const isFuture = day > today;
+      if (!isFuture && completions[habitId] && completions[habitId][k]) {
+        dot.classList.add('filled');
+        dot.style.setProperty('--habit-color', color);
+      }
+      if (k === todayKey) {
+        dot.style.outline = `2px solid ${color}`;
+        dot.style.outlineOffset = '1px';
+      }
+      if (isFuture) dot.style.opacity = '0.3';
+      col.appendChild(dot);
+    });
+    grid.appendChild(col);
+  });
+
+  const wrapper = document.createElement('div');
+  wrapper.appendChild(labelRow);
+  wrapper.appendChild(grid);
+  return wrapper;
+}
+
+function getStreak(habitId) {
+  let streak = 0;
+  const d = new Date(today);
+  while (true) {
+    const k = dateKey(d);
+    if (completions[habitId] && completions[habitId][k]) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function getTotalDone(habitId) {
+  return completions[habitId] ? Object.values(completions[habitId]).filter(Boolean).length : 0;
+}
+
+function renderHome() {
+  const list = document.getElementById('habits-list');
+  list.innerHTML = '';
+  if (habits.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🌱</div><p>No habits yet.<br>Tap + Add to create your first one.</p></div>';
+    return;
+  }
+  habits.forEach(h => {
+    const isDone = completions[h.id] && completions[h.id][todayKey];
+    const streak = getStreak(h.id);
+
+    const card = document.createElement('div');
+    card.className = 'habit-card';
+
+    const header = document.createElement('div');
+    header.className = 'habit-header';
+
+    const left = document.createElement('div');
+    left.className = 'habit-left';
+
+    const emojiEl = document.createElement('div');
+    emojiEl.className = 'habit-emoji';
+    emojiEl.textContent = h.emoji;
+
+    const nameBlock = document.createElement('div');
+    const nameEl = document.createElement('div');
+    nameEl.className = 'habit-name';
+    nameEl.textContent = h.name;
+    const streakEl = document.createElement('div');
+    streakEl.className = 'habit-streak';
+    streakEl.textContent = streak > 0 ? `${streak} day streak` : 'Start your streak';
+    nameBlock.appendChild(nameEl);
+    nameBlock.appendChild(streakEl);
+    left.appendChild(emojiEl);
+    left.appendChild(nameBlock);
+
+    const right = document.createElement('div');
+    right.className = 'habit-right';
+
+    const checkBtn = document.createElement('button');
+    checkBtn.className = 'check-btn' + (isDone ? ' done' : '');
+    checkBtn.style.setProperty('--habit-color', h.color);
+    checkBtn.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+    checkBtn.onclick = () => toggleToday(h.id);
+
+    right.appendChild(checkBtn);
+    header.appendChild(left);
+    header.appendChild(right);
+    card.appendChild(header);
+
+    card.style.setProperty('--habit-color', h.color);
+    const dotGrid = buildDotGrid(h.id, h.color);
+    card.appendChild(dotGrid);
+    list.appendChild(card);
+  });
+}
+
+function toggleToday(habitId) {
+  if (!completions[habitId]) completions[habitId] = {};
+  completions[habitId][todayKey] = !completions[habitId][todayKey];
+  if (!completions[habitId][todayKey]) delete completions[habitId][todayKey];
+  save();
+  renderHome();
+}
+
+function renderStats() {
+  const list = document.getElementById('stats-list');
+  list.innerHTML = '';
+  if (habits.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><p>Add habits to see your stats.</p></div>';
+    return;
+  }
+  habits.forEach(h => {
+    const total = getTotalDone(h.id);
+    const streak = getStreak(h.id);
+    // Best streak
+    let best = 0, cur = 0;
+    const d = new Date(today);
+    d.setMonth(d.getMonth() - 12);
+    const start = new Date(d);
+    const run = new Date(start);
+    while (run <= today) {
+      if (completions[h.id] && completions[h.id][dateKey(run)]) {
+        cur++;
+        if (cur > best) best = cur;
+      } else cur = 0;
+      run.setDate(run.getDate() + 1);
+    }
+
+    const card = document.createElement('div');
+    card.className = 'stat-card';
+    card.innerHTML = `
+      <div class="stat-habit-name"><span>${h.emoji}</span> ${h.name}</div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num" style="color:${h.color}">${streak}</div><div class="stat-lbl">Streak</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:${h.color}">${best}</div><div class="stat-lbl">Best</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:${h.color}">${total}</div><div class="stat-lbl">Total</div></div>
+      </div>
+    `;
+    list.appendChild(card);
+
+    // dot grid in stats too
+    card.appendChild(buildDotGrid(h.id, h.color));
+  });
+}
+
+function renderSettings() {
+  const list = document.getElementById('settings-list');
+  list.innerHTML = '';
+  if (habits.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">⚙️</div><p>No habits yet.</p></div>';
+    return;
+  }
+  habits.forEach(h => {
+    const item = document.createElement('div');
+    item.className = 'setting-item';
+    const info = document.createElement('div');
+    info.innerHTML = `<div class="setting-label">${h.emoji} ${h.name}</div><div class="setting-sub">${getTotalDone(h.id)} completions</div>`;
+    const del = document.createElement('button');
+    del.className = 'delete-btn';
+    del.textContent = 'Delete';
+    del.onclick = () => deleteHabit(h.id);
+    item.appendChild(info);
+    item.appendChild(del);
+    list.appendChild(item);
+  });
+}
+
+function deleteHabit(id) {
+  if (!confirm('Delete this habit? All data will be lost.')) return;
+  habits = habits.filter(h => h.id !== id);
+  delete completions[id];
+  save();
+  renderSettings();
+}
+
+// MODAL
+function openAddModal() {
+  selectedEmoji = EMOJIS[0];
+  selectedColor = COLORS[0];
+  document.getElementById('habit-name-input').value = '';
+  buildEmojiGrid();
+  buildColorGrid();
+  document.getElementById('add-modal').classList.add('open');
+  setTimeout(() => document.getElementById('habit-name-input').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('add-modal').classList.remove('open');
+}
+
+function buildEmojiGrid() {
+  const grid = document.getElementById('emoji-grid');
+  grid.innerHTML = '';
+  EMOJIS.forEach(e => {
+    const el = document.createElement('div');
+    el.className = 'emoji-opt' + (e === selectedEmoji ? ' selected' : '');
+    el.textContent = e;
+    el.onclick = () => { selectedEmoji = e; buildEmojiGrid(); };
+    grid.appendChild(el);
+  });
+}
+
+function buildColorGrid() {
+  const grid = document.getElementById('color-grid');
+  grid.innerHTML = '';
+  COLORS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'color-opt' + (c === selectedColor ? ' selected' : '');
+    el.style.background = c;
+    el.onclick = () => { selectedColor = c; buildColorGrid(); };
+    grid.appendChild(el);
+  });
+}
+
+function saveHabit() {
+  const name = document.getElementById('habit-name-input').value.trim();
+  if (!name) { document.getElementById('habit-name-input').focus(); return; }
+  const habit = {
+    id: 'h_' + Date.now(),
+    name,
+    emoji: selectedEmoji,
+    color: selectedColor
+  };
+  habits.push(habit);
+  save();
+  closeModal();
+  switchView('home');
+}
+
+document.getElementById('add-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+buildEmojiGrid();
+buildColorGrid();
+renderHome();
+
+// Midnight refresh
+function scheduleMidnightRefresh() {
+  const now = new Date();
+  const msUntilMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now;
+  setTimeout(() => location.reload(), msUntilMidnight);
+}
+scheduleMidnightRefresh();
+</script>
+
+<!-- PWA SERVICE WORKER REGISTRATION -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    const swCode = `
+const CACHE = 'habits-v1';
+const ASSETS = [self.location.pathname];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))));
+self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+    `;
+    const blob = new Blob([swCode], {type: 'application/javascript'});
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
