@@ -121,6 +121,28 @@
   .empty-state { text-align: center; padding: 60px 24px; }
   .empty-state p { color: var(--muted); font-size: 15px; line-height: 1.6; }
   .empty-icon { font-size: 48px; margin-bottom: 16px; }
+
+  /* CALENDAR MODAL */
+  .cal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 300; display: none; align-items: flex-end; justify-content: center; }
+  .cal-backdrop.open { display: flex; }
+  .cal-modal { background: var(--card); border-radius: 24px 24px 0 0; padding: 24px 20px 40px; width: 100%; max-width: 430px; }
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .cal-title { font-family: "DM Serif Display", serif; font-size: 20px; }
+  .cal-habit-name { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .cal-nav { background: none; border: none; cursor: pointer; padding: 8px; border-radius: 10px; color: var(--text); display: flex; align-items: center; justify-content: center; }
+  .cal-nav:active { background: var(--bg); }
+  .cal-nav svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cal-close { background: none; border: none; cursor: pointer; font-size: 22px; color: var(--muted); padding: 4px 8px; }
+  .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 6px; }
+  .cal-weekday { text-align: center; font-size: 11px; color: var(--muted); font-weight: 400; padding: 4px 0; }
+  .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 15px; font-weight: 400; cursor: pointer; border: none; background: none; color: var(--text); transition: background 0.15s; position: relative; }
+  .cal-day:active { opacity: 0.7; }
+  .cal-day.empty { cursor: default; }
+  .cal-day.future { color: var(--muted); opacity: 0.35; cursor: default; pointer-events: none; }
+  .cal-day.done { color: white; }
+  .cal-day.is-today { font-weight: 600; }
+  .cal-day.is-today:not(.done)::after { content: ""; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--cal-color, var(--accent)); }
 </style>
 </head>
 <body>
@@ -171,6 +193,31 @@
     Manage
   </button>
 </nav>
+
+
+<!-- CALENDAR MODAL -->
+<div class="cal-backdrop" id="cal-modal">
+  <div class="cal-modal">
+    <div class="cal-header">
+      <button class="cal-nav" id="cal-prev" onclick="calNav(-1)">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div style="text-align:center">
+        <div class="cal-title" id="cal-month-label"></div>
+        <div class="cal-habit-name" id="cal-habit-label"></div>
+      </div>
+      <button class="cal-nav" id="cal-next" onclick="calNav(1)">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div class="cal-weekdays">
+      <div class="cal-weekday">S</div><div class="cal-weekday">M</div><div class="cal-weekday">T</div>
+      <div class="cal-weekday">W</div><div class="cal-weekday">T</div><div class="cal-weekday">F</div>
+      <div class="cal-weekday">S</div>
+    </div>
+    <div class="cal-days" id="cal-days"></div>
+  </div>
+</div>
 
 <!-- ADD MODAL -->
 <div class="modal-backdrop" id="add-modal">
@@ -408,6 +455,10 @@ function renderHome() {
 
     card.style.setProperty('--habit-color', h.color);
     const dotGrid = buildDotGrid(h.id, h.color);
+    // Tap dot grid to open calendar
+    dotGrid.style.cursor = 'pointer';
+    dotGrid.title = 'Tap to edit past days';
+    dotGrid.addEventListener('click', () => openCalendar(h.id, h.color, h.name));
     card.appendChild(dotGrid);
     list.appendChild(card);
   });
@@ -553,6 +604,94 @@ document.getElementById('add-modal').addEventListener('click', function(e) {
 buildEmojiGrid();
 buildColorGrid();
 renderHome();
+
+
+// CALENDAR MODAL
+let calHabitId = null;
+let calColor = null;
+let calHabitName = null;
+let calYear = today.getFullYear();
+let calMonth = today.getMonth();
+const MONTH_NAMES_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function openCalendar(habitId, color, name) {
+  calHabitId = habitId;
+  calColor = color;
+  calHabitName = name;
+  calYear = today.getFullYear();
+  calMonth = today.getMonth();
+  renderCalendar();
+  document.getElementById('cal-modal').classList.add('open');
+}
+
+function closeCalendar() {
+  document.getElementById('cal-modal').classList.remove('open');
+  renderHome();
+}
+
+function calNav(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  // Don't go into the future beyond current month
+  if (calYear > today.getFullYear() || (calYear === today.getFullYear() && calMonth > today.getMonth())) {
+    calYear = today.getFullYear(); calMonth = today.getMonth();
+  }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  document.getElementById('cal-month-label').textContent = MONTH_NAMES_LONG[calMonth] + ' ' + calYear;
+  document.getElementById('cal-habit-label').textContent = calHabitName;
+  document.getElementById('cal-next').style.opacity =
+    (calYear === today.getFullYear() && calMonth === today.getMonth()) ? '0.2' : '1';
+
+  const grid = document.getElementById('cal-days');
+  grid.innerHTML = '';
+  grid.style.setProperty('--cal-color', calColor);
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+  // Empty cells before first day
+  for (let i = 0; i < firstDay; i++) {
+    const blank = document.createElement('div');
+    blank.className = 'cal-day empty';
+    grid.appendChild(blank);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dayDate = new Date(calYear, calMonth, d);
+    const k = dateKey(dayDate);
+    const isFuture = dayDate > today;
+    const isToday = k === todayKey;
+    const isDone = completions[calHabitId] && completions[calHabitId][k];
+
+    const btn = document.createElement('button');
+    btn.className = 'cal-day' + (isFuture ? ' future' : '') + (isToday ? ' is-today' : '') + (isDone ? ' done' : '');
+    btn.textContent = d;
+    if (isDone) btn.style.background = calColor;
+    btn.style.setProperty('--cal-color', calColor);
+
+    if (!isFuture) {
+      btn.onclick = () => {
+        if (!completions[calHabitId]) completions[calHabitId] = {};
+        if (completions[calHabitId][k]) {
+          delete completions[calHabitId][k];
+        } else {
+          completions[calHabitId][k] = true;
+        }
+        save();
+        renderCalendar();
+      };
+    }
+    grid.appendChild(btn);
+  }
+}
+
+document.getElementById('cal-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeCalendar();
+});
 
 // Midnight refresh
 function scheduleMidnightRefresh() {
