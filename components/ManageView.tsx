@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import type { Habit } from '@/types'
+import GlassSurface from './GlassSurface'
 
 interface Props {
   habits: Habit[]
@@ -21,22 +22,22 @@ export default function ManageView({ habits, user, onDelete, onSignIn, onSignOut
   }
 
   return (
-    <main className="flex-1 overflow-y-auto pb-30 lg:pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <h2 className="font-serif text-4xl px-6 pt-13 pb-4">Habits</h2>
+    <main className="flex-1 min-h-0 overflow-y-auto pb-32 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <h2 className="font-serif text-4xl md:text-5xl px-4 md:px-6 lg:px-8 pt-12 md:pt-14 lg:pt-16 pb-6">Habits</h2>
       {habits.length === 0 ? (
-        <p className="text-muted text-sm px-6">No habits yet. Add one to get started.</p>
+        <p className="text-muted text-sm px-4 md:px-6 lg:px-8">No habits yet. Add one to get started.</p>
       ) : (
-        <div className="px-4 flex flex-col gap-2">
+        <div className="px-4 md:px-6 lg:px-8 flex flex-col gap-2">
           {habits.map(habit => (
-            <div
+            <GlassSurface
               key={habit.id}
-              className="bg-card rounded-2xl px-4 py-3.5 border border-border flex items-center gap-3"
+              className="px-4 py-3 flex items-center gap-3"
             >
               <div
                 className="w-2 h-9 rounded-full shrink-0"
                 style={{ backgroundColor: habit.color }}
               />
-              <div className="w-8 h-8 flex items-center justify-center rounded-[10px] bg-bg text-lg shrink-0">
+              <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-bg text-lg shrink-0">
                 {habit.emoji}
               </div>
               <p className="flex-1 text-base text-app-text">{habit.name}</p>
@@ -45,13 +46,13 @@ export default function ManageView({ habits, user, onDelete, onSignIn, onSignOut
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => setConfirmId(null)}
-                    className="text-xs text-muted px-3 py-1.5 rounded-lg border border-border cursor-pointer hover:text-app-text transition-colors"
+                    className="text-xs text-muted px-3 py-2 rounded-lg border border-border cursor-pointer hover:text-app-text transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={() => handleDelete(habit.id)}
-                    className="text-xs text-red-500 px-3 py-1.5 rounded-lg border border-red-500/30 cursor-pointer hover:bg-red-500/10 transition-colors"
+                    className="text-xs text-red-500 px-3 py-2 rounded-lg border border-red-500/30 cursor-pointer hover:bg-red-500/10 transition-colors"
                   >
                     Delete
                   </button>
@@ -59,7 +60,7 @@ export default function ManageView({ habits, user, onDelete, onSignIn, onSignOut
               ) : (
                 <button
                   onClick={() => setConfirmId(habit.id)}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
+                  className="w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
                   aria-label={`Delete ${habit.name}`}
                 >
                   <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]">
@@ -70,23 +71,23 @@ export default function ManageView({ habits, user, onDelete, onSignIn, onSignOut
                   </svg>
                 </button>
               )}
-            </div>
+            </GlassSurface>
           ))}
         </div>
       )}
 
       {/* Sync section */}
-      <div className="px-4 mt-6 mb-2">
-        <div className="bg-card rounded-2xl px-4 py-4 border border-border">
+      <div className="px-4 md:px-6 lg:px-8 mt-6">
+        <GlassSurface className="px-4 py-4">
           {user ? (
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-medium text-app-text">Syncing to cloud</p>
-                <p className="text-xs text-muted mt-0.5 truncate max-w-48">{user.email}</p>
+                <p className="text-xs text-muted mt-1 truncate max-w-48">{user.email}</p>
               </div>
               <button
                 onClick={onSignOut}
-                className="text-xs text-muted px-3 py-1.5 rounded-lg border border-border cursor-pointer hover:text-app-text transition-colors shrink-0"
+                className="text-xs text-muted px-3 py-2 rounded-lg border border-border cursor-pointer hover:text-app-text transition-colors shrink-0"
               >
                 Sign out
               </button>
@@ -95,11 +96,11 @@ export default function ManageView({ habits, user, onDelete, onSignIn, onSignOut
             <div className="flex flex-col gap-3">
               <div>
                 <p className="text-sm font-medium text-app-text">Sync across devices</p>
-                <p className="text-xs text-muted mt-0.5">Sign in to back up your habits to the cloud.</p>
+                <p className="text-xs text-muted mt-1">Sign in to back up your habits to the cloud.</p>
               </div>
               <button
                 onClick={onSignIn}
-                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-accent text-white text-sm font-medium cursor-pointer transition-opacity hover:opacity-90"
+                className="flex items-center justify-center gap-2 w-full h-12 rounded-xl bg-accent text-white text-sm font-medium cursor-pointer transition-opacity hover:opacity-90"
               >
                 <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" aria-hidden>
                   <path fill="white" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -111,7 +112,7 @@ export default function ManageView({ habits, user, onDelete, onSignIn, onSignOut
               </button>
             </div>
           )}
-        </div>
+        </GlassSurface>
       </div>
     </main>
   )

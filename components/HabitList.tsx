@@ -13,7 +13,7 @@ interface Props {
 export default function HabitList({ habits, completions, onToggle, onCalendarOpen }: Props) {
   if (habits.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center px-6 py-15 text-center">
+      <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
         <span className="text-5xl mb-4">🌱</span>
         <p className="text-muted text-sm leading-relaxed">
           No habits yet.<br />Tap + Add to create your first one.
@@ -23,7 +23,7 @@ export default function HabitList({ habits, completions, onToggle, onCalendarOpe
   }
 
   return (
-    <>
+    <div className="flex flex-col gap-3 md:gap-4">
       {habits.map(habit => (
         <HabitCard
           key={habit.id}
@@ -33,6 +33,6 @@ export default function HabitList({ habits, completions, onToggle, onCalendarOpe
           onCalendarOpen={() => onCalendarOpen(habit.id)}
         />
       ))}
-    </>
+    </div>
   )
 }

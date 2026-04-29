@@ -1,5 +1,5 @@
-const STATIC_CACHE = 'habits-static-v1'
-const DYNAMIC_CACHE = 'habits-dynamic-v1'
+const STATIC_CACHE = 'habits-static-v2'
+const DYNAMIC_CACHE = 'habits-dynamic-v2'
 
 self.addEventListener('install', () => {
   self.skipWaiting()
@@ -23,7 +23,11 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url)
 
-  // Cache-first for Next.js static bundles (content-hashed filenames)
+  // Skip all caching on localhost — dev bundles are not content-hashed so
+  // cache-first would serve stale code after every rebuild.
+  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return
+
+  // Cache-first for Next.js static bundles (content-hashed in production)
   if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
       caches.open(STATIC_CACHE).then(cache =>

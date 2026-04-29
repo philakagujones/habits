@@ -18,7 +18,7 @@ interface Props {
 
 export default function DotGrid({ habitId, color, completions, onClick }: Props) {
   const wrapperRef = useRef<HTMLDivElement>(null)
-  const [numCols, setNumCols] = useState(28)
+  const [numCols, setNumCols] = useState(4)
 
   useEffect(() => {
     if (!wrapperRef.current) return
@@ -62,7 +62,7 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
   const totalWidth = weeks.length * COL - GAP
 
   return (
-    <div ref={wrapperRef} onClick={onClick} className={onClick ? 'cursor-pointer select-none' : ''}>
+    <div ref={wrapperRef} onClick={onClick} className={`overflow-hidden${onClick ? ' cursor-pointer select-none' : ''}`}>
       {/* Month label row */}
       <div style={{ position: 'relative', height: 14, marginBottom: 4, width: totalWidth }}>
         {labels.map(({ colIdx, name }) => (

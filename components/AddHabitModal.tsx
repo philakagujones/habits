@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { COLORS, EMOJIS } from '@/lib/constants'
 import type { Habit } from '@/types'
+import GlassSurface from './GlassSurface'
 
 interface Props {
   onSave: (habit: Omit<Habit, 'id' | 'createdAt'>) => void
@@ -27,16 +28,21 @@ export default function AddHabitModal({ onSave, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 bg-black/40 z-50 flex items-end lg:items-center justify-center"
+      className="fixed inset-0 bg-black/40 z-50 flex items-end md:items-center justify-center p-0 md:p-6"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="glass-panel border border-(--glass-border) rounded-t-[24px] lg:rounded-2xl w-full max-w-107.5 max-h-[90vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="px-6 pt-6 pb-8 flex flex-col gap-5">
-
-          <h2 className="font-serif text-2xl">New Habit</h2>
+      <GlassSurface
+        variant="panel"
+        className="w-full max-w-sm md:max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl md:rounded-3xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <div
+          className="p-6 md:p-8 flex flex-col gap-6"
+          style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 1.5rem)' }}
+        >
+          <h2 className="font-serif text-2xl md:text-3xl">New Habit</h2>
 
           {/* Name */}
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <label className="text-xs text-muted font-medium uppercase tracking-wide">Name</label>
             <input
               ref={inputRef}
@@ -47,19 +53,19 @@ export default function AddHabitModal({ onSave, onClose }: Props) {
               placeholder="e.g. Morning walk"
               maxLength={30}
               autoFocus
-              className="w-full px-4 py-3 border border-border rounded-xl text-base font-sans bg-bg text-app-text outline-none focus:border-accent transition-colors"
+              className="w-full h-12 px-4 border border-border rounded-xl text-base font-sans bg-bg text-app-text outline-none focus:border-accent transition-colors"
             />
           </div>
 
           {/* Icon */}
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <label className="text-xs text-muted font-medium uppercase tracking-wide">Icon</label>
-            <div className="grid grid-cols-8 gap-2">
+            <div className="grid grid-cols-6 md:grid-cols-8 gap-2">
               {EMOJIS.map(emoji => (
                 <button
                   key={emoji}
                   onClick={() => setSelectedEmoji(emoji)}
-                  className={`text-xl w-8 h-8 flex items-center justify-center rounded-[10px] bg-bg border-2 transition-colors cursor-pointer ${
+                  className={`text-xl aspect-square flex items-center justify-center rounded-xl bg-bg border-2 transition-colors cursor-pointer ${
                     emoji === selectedEmoji ? 'border-accent' : 'border-transparent'
                   }`}
                 >
@@ -69,15 +75,15 @@ export default function AddHabitModal({ onSave, onClose }: Props) {
             </div>
           </div>
 
-          {/* Color — grid-cols-10 gives exactly 3 clean rows for 30 colors */}
-          <div className="flex flex-col gap-1.5">
+          {/* Color */}
+          <div className="flex flex-col gap-2">
             <label className="text-xs text-muted font-medium uppercase tracking-wide">Color</label>
-            <div className="grid grid-cols-10 gap-2">
+            <div className="grid grid-cols-10 gap-2 justify-items-center">
               {COLORS.map(color => (
                 <button
                   key={color}
                   onClick={() => setSelectedColor(color)}
-                  className="w-6 h-6 rounded-full cursor-pointer transition-all"
+                  className="w-7 h-7 rounded-full cursor-pointer transition-all"
                   style={{
                     backgroundColor: color,
                     outline: color === selectedColor ? `3px solid ${color}` : 'none',
@@ -90,24 +96,23 @@ export default function AddHabitModal({ onSave, onClose }: Props) {
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-1">
+          <div className="flex gap-3">
             <button
               onClick={onClose}
-              className="flex-1 py-3.5 rounded-xl border border-border bg-transparent text-sm font-sans text-muted cursor-pointer hover:text-app-text transition-colors"
+              className="basis-1/3 h-12 rounded-xl border border-border bg-transparent text-sm font-sans text-muted cursor-pointer hover:text-app-text transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
-              className="flex-[2] py-3.5 rounded-xl text-white text-sm font-medium font-sans cursor-pointer transition-opacity hover:opacity-90"
+              className="basis-2/3 h-12 rounded-xl text-white text-sm font-medium font-sans cursor-pointer transition-opacity hover:opacity-90"
               style={{ backgroundColor: selectedColor }}
             >
               Save Habit
             </button>
           </div>
-
         </div>
-      </div>
+      </GlassSurface>
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { toDateKey } from '@/lib/streaks'
 import { getStreak } from '@/lib/streaks'
 import type { Completions, Habit } from '@/types'
 import DotGrid from './DotGrid'
+import GlassSurface from './GlassSurface'
 
 interface Props {
   habit: Habit
@@ -19,29 +20,27 @@ export default function HabitCard({ habit, completions, onToggle, onCalendarOpen
   const streak = getStreak(habit.id, completions)
 
   return (
-    <div
-      className="bg-card rounded-[18px] p-[18px] mb-3 border border-border"
+    <GlassSurface
+      className="p-4 md:p-5"
       style={{ '--habit-color': habit.color } as React.CSSProperties}
     >
       {/* Header row */}
-      <div className="flex items-center justify-between mb-3.5">
-        {/* Left: emoji + name + streak */}
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 flex items-center justify-center rounded-[10px] bg-bg text-xl flex-shrink-0">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-bg text-xl shrink-0">
             {habit.emoji}
           </div>
           <div>
             <p className="text-base font-medium text-app-text">{habit.name}</p>
-            <p className="text-xs font-light text-muted mt-px">
+            <p className="text-xs font-light text-muted mt-0.5">
               {streak > 0 ? `${streak} day streak` : 'Start your streak'}
             </p>
           </div>
         </div>
 
-        {/* Check button */}
         <button
           onClick={onToggle}
-          className="w-9 h-9 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all duration-200 cursor-pointer"
+          className="w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer active:scale-95"
           style={{
             borderColor: isDone ? habit.color : 'var(--border)',
             backgroundColor: isDone ? habit.color : 'transparent',
@@ -58,13 +57,12 @@ export default function HabitCard({ habit, completions, onToggle, onCalendarOpen
         </button>
       </div>
 
-      {/* Dot grid, tappable to open calendar */}
       <DotGrid
         habitId={habit.id}
         color={habit.color}
         completions={completions}
         onClick={onCalendarOpen}
       />
-    </div>
+    </GlassSurface>
   )
 }

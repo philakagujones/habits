@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { loadCompletions, loadHabits, saveCompletions, saveHabits } from '@/lib/storage'
@@ -15,7 +15,7 @@ export function useHabits() {
   const [habits, setHabits] = useState<Habit[]>([])
   const [completions, setCompletions] = useState<Completions>({})
   const [user, setUser] = useState<User | null>(null)
-  const supabase = useRef(createClient()).current
+  const [supabase] = useState(() => createClient())
 
   useEffect(() => {
     let mounted = true

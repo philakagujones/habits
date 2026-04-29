@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { toDateKey } from '@/lib/streaks'
 import type { Completions, DateKey, Habit } from '@/types'
+import GlassSurface from './GlassSurface'
 
 interface Props {
   habit: Habit
@@ -36,23 +37,29 @@ export default function CalendarModal({ habit, completions, onToggle, onClose }:
 
   return (
     <div
-      className="fixed inset-0 bg-black/40 z-50 flex items-end lg:items-center justify-center"
+      className="fixed inset-0 bg-black/40 z-50 flex items-end md:items-center justify-center p-0 md:p-6"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="glass-panel border border-(--glass-border) rounded-t-[24px] lg:rounded-2xl w-full max-w-107.5">
-        <div className="px-6 pt-6 pb-8 flex flex-col gap-5">
+      <GlassSurface
+        variant="panel"
+        className="w-full max-w-sm md:max-w-md rounded-t-3xl md:rounded-3xl"
+      >
+        <div
+          className="p-6 md:p-8 flex flex-col gap-6"
+          style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 1.5rem)' }}
+        >
 
           {/* Header */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 flex items-center justify-center rounded-[10px] bg-bg text-lg shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-bg text-lg shrink-0">
                 {habit.emoji}
               </div>
               <p className="font-medium text-app-text">{habit.name}</p>
             </div>
             <button
               onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-muted hover:text-app-text transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:text-app-text transition-colors cursor-pointer"
             >
               <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2 [stroke-linecap:round]">
                 <line x1="18" y1="6" x2="6" y2="18"/>
@@ -65,7 +72,7 @@ export default function CalendarModal({ habit, completions, onToggle, onClose }:
           <div className="flex items-center justify-between">
             <button
               onClick={() => setViewDate(new Date(year, month - 1, 1))}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-muted hover:text-app-text transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:text-app-text transition-colors cursor-pointer"
             >
               <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
                 <polyline points="15 18 9 12 15 6"/>
@@ -75,7 +82,7 @@ export default function CalendarModal({ habit, completions, onToggle, onClose }:
             <button
               onClick={() => canGoNext && setViewDate(new Date(year, month + 1, 1))}
               disabled={!canGoNext}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-muted hover:text-app-text transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
+              className="w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:text-app-text transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default"
             >
               <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
                 <polyline points="9 18 15 12 9 6"/>
@@ -84,9 +91,9 @@ export default function CalendarModal({ habit, completions, onToggle, onClose }:
           </div>
 
           {/* Day grid */}
-          <div className="grid grid-cols-7 gap-1">
+          <div className="grid grid-cols-7 gap-1.5">
             {DAY_LABELS.map(d => (
-              <div key={d} className="text-center text-xs text-muted py-1">{d}</div>
+              <div key={d} className="text-center text-[11px] uppercase tracking-wide text-muted py-1">{d}</div>
             ))}
             {cells.map((day, i) => {
               if (day === null) return <div key={`pad-${i}`} />
@@ -102,12 +109,12 @@ export default function CalendarModal({ habit, completions, onToggle, onClose }:
                   key={day}
                   onClick={() => !isFuture && onToggle(dateKey)}
                   disabled={isFuture}
-                  className="aspect-square flex items-center justify-center rounded-full text-sm font-sans transition-all cursor-pointer disabled:opacity-25 disabled:cursor-default"
+                  className="aspect-square w-full max-w-9 mx-auto flex items-center justify-center rounded-full text-[13px] font-sans transition-all cursor-pointer disabled:opacity-25 disabled:cursor-default"
                   style={{
                     backgroundColor: isDone ? habit.color : 'transparent',
                     color: isDone ? 'white' : isToday ? habit.color : 'var(--text)',
-                    outline: isToday && !isDone ? `2px solid ${habit.color}` : undefined,
-                    outlineOffset: isToday && !isDone ? '-2px' : undefined,
+                    outline: isToday && !isDone ? `1.5px solid ${habit.color}` : undefined,
+                    outlineOffset: isToday && !isDone ? '-1.5px' : undefined,
                     fontWeight: isToday ? 600 : 400,
                   }}
                 >
@@ -118,7 +125,7 @@ export default function CalendarModal({ habit, completions, onToggle, onClose }:
           </div>
 
         </div>
-      </div>
+      </GlassSurface>
     </div>
   )
 }
