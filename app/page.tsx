@@ -22,12 +22,12 @@ export default function Page() {
 
   return (
     <div className="flex flex-col h-full items-center">
-      <div className="flex flex-col h-full w-full max-w-xl lg:max-w-2xl">
+      <div className="flex flex-col h-full w-full max-w-sm">
 
         {view === 'home' && (
           <>
             <Header />
-            <main className="flex-1 min-h-0 overflow-y-auto px-4 md:px-6 lg:px-8 pb-32 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <main className="flex-1 min-h-0 overflow-y-auto px-4 pb-32 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <HabitList
                 habits={habits}
                 completions={completions}

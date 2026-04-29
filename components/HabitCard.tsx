@@ -21,11 +21,11 @@ export default function HabitCard({ habit, completions, onToggle, onCalendarOpen
 
   return (
     <GlassSurface
-      className="p-4 md:p-5"
+      className="min-h-[170px] !pt-1.5 !px-3"
       style={{ '--habit-color': habit.color } as React.CSSProperties}
     >
       {/* Header row */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-bg text-xl shrink-0">
             {habit.emoji}
@@ -40,7 +40,7 @@ export default function HabitCard({ habit, completions, onToggle, onCalendarOpen
 
         <button
           onClick={onToggle}
-          className="w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer active:scale-95"
+          className="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer active:scale-95"
           style={{
             borderColor: isDone ? habit.color : 'var(--border)',
             backgroundColor: isDone ? habit.color : 'transparent',
