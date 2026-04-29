@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import AddHabitModal from '@/components/AddHabitModal'
 import BottomNav from '@/components/BottomNav'
 import Header from '@/components/Header'
 import HabitList from '@/components/HabitList'
@@ -10,7 +11,8 @@ type View = 'home' | 'stats' | 'manage'
 
 export default function Page() {
   const [view, setView] = useState<View>('home')
-  const { habits, completions, toggleCompletion } = useHabits()
+  const [addOpen, setAddOpen] = useState(false)
+  const { habits, completions, addHabit, toggleCompletion } = useHabits()
 
   return (
     <div className="flex flex-col h-full max-w-107.5 mx-auto">
@@ -40,7 +42,14 @@ export default function Page() {
         </main>
       )}
 
-      <BottomNav active={view} onNavigate={setView} onAdd={() => {}} />
+      <BottomNav active={view} onNavigate={setView} onAdd={() => setAddOpen(true)} />
+
+      {addOpen && (
+        <AddHabitModal
+          onSave={addHabit}
+          onClose={() => setAddOpen(false)}
+        />
+      )}
     </div>
   )
 }
