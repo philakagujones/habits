@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import AddHabitModal from '@/components/AddHabitModal'
 import BottomNav from '@/components/BottomNav'
+import CalendarModal from '@/components/CalendarModal'
 import Header from '@/components/Header'
 import HabitList from '@/components/HabitList'
 import ManageView from '@/components/ManageView'
@@ -15,7 +16,10 @@ type View = 'home' | 'stats' | 'manage'
 export default function Page() {
   const [view, setView] = useState<View>('home')
   const [addOpen, setAddOpen] = useState(false)
-  const { habits, completions, addHabit, deleteHabit, toggleCompletion } = useHabits()
+  const [calendarHabitId, setCalendarHabitId] = useState<string | null>(null)
+  const { habits, completions, addHabit, deleteHabit, toggleCompletion, togglePastCompletion } = useHabits()
+
+  const calendarHabit = calendarHabitId ? habits.find(h => h.id === calendarHabitId) : null
 
   return (
     <div className="flex h-full">
@@ -34,7 +38,7 @@ export default function Page() {
                   habits={habits}
                   completions={completions}
                   onToggle={toggleCompletion}
-                  onCalendarOpen={() => {}}
+                  onCalendarOpen={setCalendarHabitId}
                 />
               </main>
             </>
@@ -56,6 +60,15 @@ export default function Page() {
 
       {addOpen && (
         <AddHabitModal onSave={addHabit} onClose={() => setAddOpen(false)} />
+      )}
+
+      {calendarHabit && (
+        <CalendarModal
+          habit={calendarHabit}
+          completions={completions}
+          onToggle={dateKey => togglePastCompletion(calendarHabit.id, dateKey)}
+          onClose={() => setCalendarHabitId(null)}
+        />
       )}
     </div>
   )

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { DM_Sans, DM_Serif_Display } from 'next/font/google'
+import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar'
 import './globals.css'
 
 const dmSans = DM_Sans({
@@ -41,6 +42,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${dmSans.variable} ${dmSerifDisplay.variable}`}>
       <body className="bg-bg text-app-text font-sans antialiased">
+        <ServiceWorkerRegistrar />
         {children}
       </body>
     </html>
