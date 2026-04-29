@@ -5,7 +5,9 @@ import AddHabitModal from '@/components/AddHabitModal'
 import BottomNav from '@/components/BottomNav'
 import Header from '@/components/Header'
 import HabitList from '@/components/HabitList'
+import ManageView from '@/components/ManageView'
 import SideNav from '@/components/SideNav'
+import StatsView from '@/components/StatsView'
 import { useHabits } from '@/hooks/useHabits'
 
 type View = 'home' | 'stats' | 'manage'
@@ -13,7 +15,7 @@ type View = 'home' | 'stats' | 'manage'
 export default function Page() {
   const [view, setView] = useState<View>('home')
   const [addOpen, setAddOpen] = useState(false)
-  const { habits, completions, addHabit, toggleCompletion } = useHabits()
+  const { habits, completions, addHabit, deleteHabit, toggleCompletion } = useHabits()
 
   return (
     <div className="flex h-full">
@@ -39,17 +41,11 @@ export default function Page() {
           )}
 
           {view === 'stats' && (
-            <main className="flex-1 overflow-y-auto pb-30 lg:pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <h2 className="font-serif text-4xl px-6 pt-13 pb-4">Overview</h2>
-              <p className="text-muted text-sm px-6">Stats coming soon</p>
-            </main>
+            <StatsView habits={habits} completions={completions} />
           )}
 
           {view === 'manage' && (
-            <main className="flex-1 overflow-y-auto pb-30 lg:pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <h2 className="font-serif text-4xl px-6 pt-13 pb-4">Habits</h2>
-              <p className="text-muted text-sm px-6">Manage coming soon</p>
-            </main>
+            <ManageView habits={habits} onDelete={deleteHabit} />
           )}
 
         </div>
