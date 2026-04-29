@@ -1,17 +1,26 @@
 @import "tailwindcss";
 
-/* Design tokens — light mode */
+/* Enable dark: Tailwind variant via media query */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+/* ── Design tokens — light mode ─────────────────────────────── */
 :root {
   --bg: #f7f5f0;
   --card: #ffffff;
   --text: #1a1814;
   --muted: #8a8680;
   --border: #e8e4dc;
-  --accent: #2d5a27;
+  --accent: #35275a;
   --dot-empty: #e8e4dc;
+
+  /* Glass surfaces */
+  --glass-nav-bg:   rgba(247, 245, 240, 0.78);
+  --glass-panel-bg: rgba(255, 255, 255, 0.88);
+  --glass-border:   rgba(255, 255, 255, 0.50);
+  --glass-shadow:   0 4px 24px rgba(0, 0, 0, 0.06);
 }
 
-/* Dark mode overrides */
+/* ── Dark mode overrides ─────────────────────────────────────── */
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #141210;
@@ -19,26 +28,53 @@
     --text: #f0ede6;
     --muted: #6b6760;
     --border: #2a2820;
-    --accent: #5a9e52;
+    --accent: #7658ca;
     --dot-empty: #2a2820;
+
+    --glass-nav-bg:   rgba(14, 12, 10, 0.80);
+    --glass-panel-bg: rgba(22, 20, 18, 0.88);
+    --glass-border:   rgba(255, 255, 255, 0.09);
+    --glass-shadow:   0 4px 24px rgba(0, 0, 0, 0.30);
   }
 }
 
-/* Expose design tokens as Tailwind utilities */
+/* ── Tailwind token bridge ───────────────────────────────────── */
 @theme inline {
-  --color-bg: var(--bg);
-  --color-card: var(--card);
+  --color-bg:       var(--bg);
+  --color-card:     var(--card);
   --color-app-text: var(--text);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
+  --color-muted:    var(--muted);
+  --color-border:   var(--border);
+  --color-accent:   var(--accent);
   --color-dot-empty: var(--dot-empty);
 
   --font-serif: var(--font-dm-serif), serif;
-  --font-sans: var(--font-dm-sans), "DM Sans", sans-serif;
+  --font-sans:  var(--font-dm-sans), "DM Sans", sans-serif;
 }
 
-/* Base resets */
+/* ── Glass utilities ─────────────────────────────────────────── */
+
+/* Nav bar / sidebar — heavier blur, warm tint */
+@utility glass-nav {
+  background: var(--glass-nav-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+
+/* Modal sheet / panel — slightly more opaque */
+@utility glass-panel {
+  background: var(--glass-panel-bg);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+/* Solid fallback when backdrop-filter is unsupported */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass-nav   { background: var(--card); }
+  .glass-panel { background: var(--card); }
+}
+
+/* ── Base resets ─────────────────────────────────────────────── */
 *,
 *::before,
 *::after {

@@ -27,73 +27,85 @@ export default function AddHabitModal({ onSave, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 bg-black/40 z-50 flex items-end justify-center"
+      className="fixed inset-0 bg-black/40 z-50 flex items-end lg:items-center justify-center"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="bg-card rounded-t-[24px] w-full max-w-107.5 max-h-[90vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="px-6 pt-6 pb-10">
-          <h2 className="font-serif text-2xl mb-5">New Habit</h2>
+      <div className="glass-panel border border-(--glass-border) rounded-t-[24px] lg:rounded-2xl w-full max-w-107.5 max-h-[90vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="px-6 pt-6 pb-8 flex flex-col gap-5">
 
-          <label className="text-xs text-muted block mb-1.5">Name</label>
-          <input
-            ref={inputRef}
-            type="text"
-            value={name}
-            onChange={e => setName(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Enter') handleSave() }}
-            placeholder="e.g. Morning walk"
-            maxLength={30}
-            autoFocus
-            className="w-full px-3.5 py-3 border border-border rounded-xl text-base font-sans bg-bg text-app-text mb-4 outline-none focus:border-accent"
-          />
+          <h2 className="font-serif text-2xl">New Habit</h2>
 
-          <label className="text-xs text-muted block mb-1.5">Icon</label>
-          <div className="grid grid-cols-8 gap-2 mb-4">
-            {EMOJIS.map(emoji => (
-              <button
-                key={emoji}
-                onClick={() => setSelectedEmoji(emoji)}
-                className={`text-[22px] w-9 h-9 flex items-center justify-center rounded-[10px] bg-bg border-2 transition-colors cursor-pointer ${
-                  emoji === selectedEmoji ? 'border-accent' : 'border-transparent'
-                }`}
-              >
-                {emoji}
-              </button>
-            ))}
+          {/* Name */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs text-muted font-medium uppercase tracking-wide">Name</label>
+            <input
+              ref={inputRef}
+              type="text"
+              value={name}
+              onChange={e => setName(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') handleSave() }}
+              placeholder="e.g. Morning walk"
+              maxLength={30}
+              autoFocus
+              className="w-full px-4 py-3 border border-border rounded-xl text-base font-sans bg-bg text-app-text outline-none focus:border-accent transition-colors"
+            />
           </div>
 
-          <label className="text-xs text-muted block mb-1.5">Color</label>
-          <div className="flex gap-2.5 flex-wrap mb-5">
-            {COLORS.map(color => (
-              <button
-                key={color}
-                onClick={() => setSelectedColor(color)}
-                className="w-7 h-7 rounded-full cursor-pointer transition-all"
-                style={{
-                  backgroundColor: color,
-                  outline: color === selectedColor ? `3px solid ${color}` : 'none',
-                  outlineOffset: color === selectedColor ? 2 : 0,
-                }}
-                aria-label={color}
-              />
-            ))}
+          {/* Icon */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs text-muted font-medium uppercase tracking-wide">Icon</label>
+            <div className="grid grid-cols-8 gap-2">
+              {EMOJIS.map(emoji => (
+                <button
+                  key={emoji}
+                  onClick={() => setSelectedEmoji(emoji)}
+                  className={`text-xl w-8 h-8 flex items-center justify-center rounded-[10px] bg-bg border-2 transition-colors cursor-pointer ${
+                    emoji === selectedEmoji ? 'border-accent' : 'border-transparent'
+                  }`}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="flex gap-2.5">
+          {/* Color — grid-cols-10 gives exactly 3 clean rows for 30 colors */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs text-muted font-medium uppercase tracking-wide">Color</label>
+            <div className="grid grid-cols-10 gap-2">
+              {COLORS.map(color => (
+                <button
+                  key={color}
+                  onClick={() => setSelectedColor(color)}
+                  className="w-6 h-6 rounded-full cursor-pointer transition-all"
+                  style={{
+                    backgroundColor: color,
+                    outline: color === selectedColor ? `3px solid ${color}` : 'none',
+                    outlineOffset: color === selectedColor ? 2 : 0,
+                  }}
+                  aria-label={color}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-3 pt-1">
             <button
               onClick={onClose}
-              className="flex-1 py-3.5 rounded-[14px] border border-border bg-transparent text-sm font-sans text-muted cursor-pointer"
+              className="flex-1 py-3.5 rounded-xl border border-border bg-transparent text-sm font-sans text-muted cursor-pointer hover:text-app-text transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
-              className="flex-[2] py-3.5 rounded-[14px] text-white text-sm font-medium font-sans cursor-pointer"
+              className="flex-[2] py-3.5 rounded-xl text-white text-sm font-medium font-sans cursor-pointer transition-opacity hover:opacity-90"
               style={{ backgroundColor: selectedColor }}
             >
               Save Habit
             </button>
           </div>
+
         </div>
       </div>
     </div>

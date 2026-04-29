@@ -10,7 +10,7 @@ export default function Header() {
   const quote = QUOTES[today.getDate() % QUOTES.length]
 
   return (
-    <header className="px-6 pt-13 pb-4">
+    <header className="px-6 pt-13 lg:pt-10 pb-4">
       <div className="flex items-start justify-between">
         <h1 className="font-serif text-5xl leading-none text-app-text">{dayName}</h1>
         <div className="text-right">

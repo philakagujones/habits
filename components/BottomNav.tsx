@@ -10,7 +10,7 @@ interface Props {
 
 export default function BottomNav({ active, onNavigate, onAdd }: Props) {
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-107.5 bg-card border-t border-border flex justify-around py-3 pb-7 z-50">
+    <nav className="lg:hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-107.5 glass-nav border-t border-(--glass-border) flex justify-around pt-2 pb-7 z-50">
       <NavBtn
         label="Today"
         active={active === 'home'}
