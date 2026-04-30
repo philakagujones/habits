@@ -22,37 +22,41 @@ export default function ManageView({ habits, user, onDelete, onSignIn, onSignOut
   }
 
   return (
-    <main className="flex-1 min-h-0 overflow-y-auto pb-32 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <h2 className="font-serif text-4xl md:text-5xl px-4 md:px-6 lg:px-8 pt-12 md:pt-14 lg:pt-16 pb-6">Habits</h2>
+    <main className="flex-1 min-h-0 overflow-y-auto !pb-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="px-5 !py-5">
+        <p className="text-[11px] font-medium tracking-widest text-muted uppercase mb-1">Manage</p>
+        <h2 className="font-serif text-4xl text-app-text">Habits</h2>
+      </div>
+
       {habits.length === 0 ? (
-        <p className="text-muted text-sm px-4 md:px-6 lg:px-8">No habits yet. Add one to get started.</p>
+        <p className="text-muted text-sm px-5">No habits yet. Add one to get started.</p>
       ) : (
-        <div className="px-4 md:px-6 lg:px-8 flex flex-col gap-2">
+        <div className="px-5 flex flex-col gap-3">
           {habits.map(habit => (
             <GlassSurface
               key={habit.id}
-              className="px-4 py-3 flex items-center gap-3"
+              className="!px-4 !py-3 flex items-center gap-3"
             >
               <div
-                className="w-2 h-9 rounded-full shrink-0"
+                className="w-[3px] h-8 rounded-full shrink-0"
                 style={{ backgroundColor: habit.color }}
               />
-              <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-bg text-lg shrink-0">
+              <div className="w-9 h-9 flex items-center justify-center text-lg shrink-0">
                 {habit.emoji}
               </div>
-              <p className="flex-1 text-base text-app-text">{habit.name}</p>
+              <p className="flex-1 text-base font-medium text-app-text">{habit.name}</p>
 
               {confirmId === habit.id ? (
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => setConfirmId(null)}
-                    className="text-xs text-muted px-3 py-2 rounded-lg border border-border cursor-pointer hover:text-app-text transition-colors"
+                    className="text-xs text-muted !px-3 !py-2 rounded-lg border border-border cursor-pointer hover:text-app-text transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={() => handleDelete(habit.id)}
-                    className="text-xs text-red-500 px-3 py-2 rounded-lg border border-red-500/30 cursor-pointer hover:bg-red-500/10 transition-colors"
+                    className="text-xs text-red-500 !px-3 !py-2 rounded-lg border border-red-500/30 cursor-pointer hover:bg-red-500/10 transition-colors"
                   >
                     Delete
                   </button>
@@ -60,7 +64,7 @@ export default function ManageView({ habits, user, onDelete, onSignIn, onSignOut
               ) : (
                 <button
                   onClick={() => setConfirmId(habit.id)}
-                  className="w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
+                  className="flex items-center justify-center text-muted hover:text-red-500 transition-colors cursor-pointer shrink-0"
                   aria-label={`Delete ${habit.name}`}
                 >
                   <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]">
@@ -76,24 +80,25 @@ export default function ManageView({ habits, user, onDelete, onSignIn, onSignOut
         </div>
       )}
 
-      {/* Sync section */}
-      <div className="px-4 md:px-6 lg:px-8 mt-6">
-        <GlassSurface className="px-4 py-4">
+      <div className="!px-5 !mt-6">
+        <GlassSurface className="overflow-hidden !p-0">
+          <p className="text-[11px] font-medium tracking-widest text-muted uppercase !px-4 !pt-4 !pb-3">Account</p>
           {user ? (
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-medium text-app-text">Syncing to cloud</p>
-                <p className="text-xs text-muted mt-1 truncate max-w-48">{user.email}</p>
+            <>
+              <div className="!px-4 !pb-4">
+                <p className="text-sm font-medium text-app-text">{user.email}</p>
+                <p className="text-xs text-muted mt-0.5">syncing to cloud</p>
               </div>
+              <div className="border-t border-border" />
               <button
                 onClick={onSignOut}
-                className="text-xs text-muted px-3 py-2 rounded-lg border border-border cursor-pointer hover:text-app-text transition-colors shrink-0"
+                className="w-full !py-3 text-sm text-red-500 cursor-pointer hover:bg-red-500/5 transition-colors"
               >
-                Sign out
+                SIGN OUT
               </button>
-            </div>
+            </>
           ) : (
-            <div className="flex flex-col gap-3">
+            <div className="!px-4 !pb-4 flex flex-col gap-3">
               <div>
                 <p className="text-sm font-medium text-app-text">Sync across devices</p>
                 <p className="text-xs text-muted mt-1">Sign in to back up your habits to the cloud.</p>

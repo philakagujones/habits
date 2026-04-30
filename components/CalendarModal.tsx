@@ -45,14 +45,14 @@ export default function CalendarModal({ habit, completions, onToggle, onClose }:
         className="w-full max-w-sm md:max-w-md rounded-t-3xl md:rounded-3xl"
       >
         <div
-          className="p-2 md:p-8 !mt-2 !px-1 flex flex-col gap-6"
+          className="p-2 md:p-8 !mt-2 !px-2 flex flex-col gap-6"
           style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 1.5rem)' }}
         >
 
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-bg text-lg shrink-0">
+              <div className="w-9 h-9 flex items-center justify-center rounded-xl text-lg shrink-0">
                 {habit.emoji}
               </div>
               <p className="font-medium text-app-text">{habit.name}</p>

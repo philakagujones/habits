@@ -12,8 +12,8 @@ interface Props {
 
 export default function StatsView({ habits, completions }: Props) {
   return (
-    <main className="flex-1 min-h-0 overflow-y-auto pb-32 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <h2 className="font-serif text-4xl md:text-5xl px-4 md:px-6 lg:px-8 pt-12 md:pt-14 lg:pt-16 pb-6">Overview</h2>
+    <main className="flex-1 min-h-0 overflow-y-auto !pb-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <h2 className="font-serif text-4xl md:text-5xl px-5 !py-5">Overview</h2>
       {habits.length === 0 ? (
         <p className="text-muted text-sm px-4 md:px-6 lg:px-8">Add a habit to see your stats.</p>
       ) : (
@@ -23,15 +23,15 @@ export default function StatsView({ habits, completions }: Props) {
             const best = getBestStreak(habit.id, completions)
             const total = getTotalDone(habit.id, completions)
             return (
-              <GlassSurface key={habit.id} className="p-4 md:p-5">
-                <div className="flex items-center gap-3 mb-4">
+              <GlassSurface key={habit.id} className="!pt-3 !pb-3 !px-3">
+                <div className="flex items-center gap-3 mb-1">
                   <div className="w-10 h-10 flex items-center justify-center rounded-xl bg-bg text-xl shrink-0">
                     {habit.emoji}
                   </div>
                   <p className="text-base font-medium text-app-text">{habit.name}</p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 mb-4">
+                <div className="grid grid-cols-3 gap-2 !mb-3">
                   <StatTile label="Streak" value={streak} color={habit.color} />
                   <StatTile label="Best" value={best} color={habit.color} />
                   <StatTile label="Total" value={total} color={habit.color} />
