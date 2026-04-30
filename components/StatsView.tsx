@@ -31,7 +31,7 @@ export default function StatsView({ habits, completions }: Props) {
                   <p className="text-base font-medium text-app-text">{habit.name}</p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 !mb-3">
+                <div className="grid grid-cols-3 gap-2 !mb-3 !mt-2">
                   <StatTile label="Streak" value={streak} color={habit.color} />
                   <StatTile label="Best" value={best} color={habit.color} />
                   <StatTile label="Total" value={total} color={habit.color} />
