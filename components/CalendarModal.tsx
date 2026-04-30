@@ -45,7 +45,7 @@ export default function CalendarModal({ habit, completions, onToggle, onClose }:
         className="w-full max-w-sm md:max-w-md rounded-t-3xl md:rounded-3xl"
       >
         <div
-          className="p-6 md:p-8 flex flex-col gap-6"
+          className="p-2 md:p-8 !mt-2 !px-1 flex flex-col gap-6"
           style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 1.5rem)' }}
         >
 
