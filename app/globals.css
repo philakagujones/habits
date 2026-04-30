@@ -5,19 +5,19 @@
 
 /* ── Design tokens — light mode ─────────────────────────────── */
 :root {
-  --bg: #f7f5f0;
+  --bg: #fefefe;
   --card: #ffffff;
   --text: #1a1814;
   --muted: #8a8680;
   --border: #e8e4dc;
-  --accent: #35275a;
-  --dot-empty: #e8e4dc;
+  --accent: #7c3aed;
+  --dot-empty: rgba(0, 0, 0, 0.08);
 
   /* Glass surfaces */
   --glass-nav-bg:   rgba(247, 245, 240, 0.78);
   --glass-panel-bg: rgba(255, 255, 255, 0.88);
   --glass-border:   rgba(255, 255, 255, 0.50);
-  --glass-shadow:   0 4px 24px rgba(0, 0, 0, 0.06);
+  --glass-shadow:   0 4px 24px rgba(0, 0, 0, 0.01);
 }
 
 /* ── Dark mode overrides ─────────────────────────────────────── */
