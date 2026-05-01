@@ -19,6 +19,10 @@ export default function HabitCard({ habit, completions, onToggle, onCalendarOpen
   const isDone = !!completions[habit.id]?.[todayStr]
   const streak = getStreak(habit.id, completions)
 
+  const yesterday = new Date(today)
+  yesterday.setDate(yesterday.getDate() - 1)
+  const hasOngoingStreak = !isDone && !!completions[habit.id]?.[toDateKey(yesterday)]
+
   return (
     <GlassSurface
       className="min-h-[170px] !pt-1.5 !px-3"
@@ -33,7 +37,11 @@ export default function HabitCard({ habit, completions, onToggle, onCalendarOpen
           <div>
             <p className="text-base font-medium text-app-text">{habit.name}</p>
             <p className="text-xs font-light text-muted mt-0.5">
-              {streak > 0 ? `${streak} day streak` : 'Start your streak'}
+              {isDone
+                ? `${streak} day streak`
+                : hasOngoingStreak
+                  ? "Don't lose your streak!"
+                  : 'Start your streak'}
             </p>
           </div>
         </div>
