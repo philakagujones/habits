@@ -89,7 +89,7 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
     <div
       ref={wrapperRef}
       onClick={onClick}
-      className={`w-full min-w-0 overflow-hidden${onClick ? ' cursor-pointer select-none' : ''}`}
+      className={`w-full min-w-0${onClick ? ' cursor-pointer select-none' : ''}`}
     >
       <div style={{ width: totalWidth, maxWidth: '100%', marginInline: 'auto' }}>
         {/* Month label row */}
