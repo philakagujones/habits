@@ -16,7 +16,7 @@ export default function Page() {
   const [view, setView] = useState<View>('home')
   const [addOpen, setAddOpen] = useState(false)
   const [calendarHabitId, setCalendarHabitId] = useState<string | null>(null)
-  const { habits, completions, user, addHabit, deleteHabit, toggleCompletion, togglePastCompletion, signIn, signOut } = useHabits()
+  const { habits, completions, user, addHabit, updateHabit, deleteHabit, toggleCompletion, togglePastCompletion, signIn, signOut } = useHabits()
 
   const calendarHabit = calendarHabitId ? habits.find(h => h.id === calendarHabitId) : null
 
@@ -43,7 +43,7 @@ export default function Page() {
         )}
 
         {view === 'manage' && (
-          <ManageView habits={habits} user={user} onDelete={deleteHabit} onSignIn={signIn} onSignOut={signOut} />
+          <ManageView habits={habits} user={user} onUpdate={updateHabit} onDelete={deleteHabit} onSignIn={signIn} onSignOut={signOut} />
         )}
 
       </div>

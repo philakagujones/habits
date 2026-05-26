@@ -134,6 +134,18 @@ export function useHabits() {
     }
   }, [user, supabase])
 
+  const updateHabit = useCallback((id: string, patch: { name: string; emoji: string; color: string }) => {
+    setHabits(prev => {
+      const updated = prev.map(h => h.id === id ? { ...h, ...patch } : h)
+      saveHabits(updated)
+      return updated
+    })
+    if (user) {
+      supabase.from('habits').update({ name: patch.name, emoji: patch.emoji, color: patch.color })
+        .eq('id', id).eq('user_id', user.id).then()
+    }
+  }, [user, supabase])
+
   const deleteHabit = useCallback((id: string) => {
     setHabits(prev => {
       const updated = prev.filter(h => h.id !== id)
@@ -203,7 +215,7 @@ export function useHabits() {
 
   return {
     habits, completions, user,
-    addHabit, deleteHabit, toggleCompletion, togglePastCompletion,
+    addHabit, updateHabit, deleteHabit, toggleCompletion, togglePastCompletion,
     signIn, signOut,
   }
 }
