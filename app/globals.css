@@ -26,7 +26,7 @@
     --bg: #141210;
     --card: #1e1c18;
     --text: #f0ede6;
-    --muted: #6b6760;
+    --muted: #a29c92;
     --border: #2a2820;
     --accent: #7658ca;
     --dot-empty: #2a2820;
@@ -79,8 +79,6 @@
 *::before,
 *::after {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -90,3 +88,25 @@ body {
   overscroll-behavior: none;
 }
 
+
+:root { color-scheme: light dark; }
+
+button:not(:disabled) { cursor: pointer; }
+button:disabled { cursor: default; }
+.field-label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .025em; }
+.field, .chip {
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 11px;
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  min-width: 0;
+  min-height: 42px;
+}
+.field { width: 100%; margin-top: 6px; padding: 0 10px; display: block; text-transform: none; }
+.chip { flex: 1; font-size: 14px; }
+.chip[aria-pressed=true] { background: var(--text); color: var(--bg); }
+.chip:disabled { opacity: .35; }
+.sheet { padding: 20px 20px max(env(safe-area-inset-bottom), 24px); }

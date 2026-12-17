@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { toDateKey } from '@/lib/streaks'
-import type { Completions } from '@/types'
+import { toDateKey, date, scheduled, monday } from '@/lib/streaks'
+import type { Completions, Habit } from '@/types'
 
 const DOT = 10
 const GAP = 3
@@ -13,13 +13,13 @@ const MAX_COLS = 30
 const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
 interface Props {
-  habitId: string
-  color: string
+  habit: Habit
+  today: string
   completions: Completions
   onClick?: () => void
 }
 
-export default function DotGrid({ habitId, color, completions, onClick }: Props) {
+export default function DotGrid({ habit, today: todayStr, completions, onClick }: Props) {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const [numCols, setNumCols] = useState(26)
 
@@ -45,12 +45,9 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
     return () => ro.disconnect()
   }, [])
 
-  const today = new Date()
-  const todayStr = toDateKey(today)
-
-  // Align start to the most recent Sunday, then go back (numCols - 1) more weeks
-  const start = new Date(today)
-  while (start.getDay() !== 0) start.setDate(start.getDate() - 1)
+  const { color } = habit
+  const today = date(todayStr)
+  const start = date(monday(todayStr))
   start.setDate(start.getDate() - (numCols - 1) * 7)
 
   // Build a flat list of days, padded so the last partial week is complete
@@ -75,7 +72,7 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
   const seenCols = new Set<number>()
 
   weeks.forEach((week, wi) => {
-    week.forEach(day => {
+    week.forEach((day) => {
       if (day.getDate() === 1 && day <= today && !seenCols.has(wi)) {
         labels.push({ colIdx: wi, name: MONTH_NAMES[day.getMonth()] })
         seenCols.add(wi)
@@ -89,6 +86,15 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
     <div
       ref={wrapperRef}
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      aria-label={'History for ' + habit.name}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onClick?.()
+        }
+      }}
       className={`w-full min-w-0${onClick ? ' cursor-pointer select-none' : ''}`}
     >
       <div style={{ width: totalWidth, maxWidth: '100%', marginInline: 'auto' }}>
@@ -99,7 +105,7 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
               key={colIdx}
               style={{
                 position: 'absolute',
-                left: colIdx * COL,
+                left: Math.min(colIdx * COL, totalWidth - 20),
                 fontSize: 9,
                 color: 'var(--muted)',
                 fontWeight: 400,
@@ -127,21 +133,41 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
               {week.map((day, di) => {
                 const k = toDateKey(day)
                 const isFuture = day > today
-                const isDone = !isFuture && !!completions[habitId]?.[k]
+                const entry = completions[habit.id]?.[k]
+                const due = scheduled(habit, k)
+                const status = isFuture
+                  ? 'future'
+                  : entry === true
+                    ? 'completed'
+                    : (entry?.status ?? (due ? 'unrecorded' : 'rest'))
                 const isToday = k === todayStr
 
                 return (
                   <div
                     key={di}
+                    title={k + ' · ' + status}
                     style={{
                       width: DOT,
                       height: DOT,
                       borderRadius: '50%',
                       flexShrink: 0,
-                      backgroundColor: isDone ? color : 'var(--dot-empty)',
+                      background:
+                        status === 'completed'
+                          ? color
+                          : status === 'partial'
+                            ? 'linear-gradient(90deg,' + color + ' 50%,var(--dot-empty) 50%)'
+                            : status === 'rest' || status === 'missed'
+                              ? 'transparent'
+                              : 'var(--dot-empty)',
+                      border:
+                        status === 'missed'
+                          ? '1.5px solid ' + color
+                          : status === 'rest'
+                            ? '1px solid var(--border)'
+                            : undefined,
                       outline: isToday ? `2px solid ${color}` : undefined,
                       outlineOffset: isToday ? 1 : undefined,
-                      opacity: isFuture ? 0.3 : 1,
+                      opacity: isFuture ? 0.3 : status === 'rest' ? 0.55 : 1,
                       transition: 'background-color 0.3s',
                     }}
                   />
