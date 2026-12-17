@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "test:postgres": "sh tests/postgres.sh",
+    "preview": "NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY= next dev --hostname 127.0.0.1 --port 3728"
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.2",
@@ -16,13 +20,16 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@playwright/test": "1.61.0",
     "@tailwindcss/postcss": "^4.2.4",
     "@types/node": "^25.6.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
+    "prettier": "^3.9.9",
     "tailwindcss": "^4.2.4",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   }
 }
