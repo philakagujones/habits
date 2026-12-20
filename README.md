@@ -6,12 +6,12 @@ A mobile-first habit tracker built with Next.js, React, Tailwind and optional Su
 
 Use Node 22 and run `npm ci`, then `npm run preview`. This binds to loopback and blanks both Supabase variables.
 
-- [Sample tracker](http://127.0.0.1:3728/?demo=1) uses 21 fictionalized examples with generated history in a separate development-only store. Project China uses Monday and Thursday as editable examples.
+- [Sample tracker](http://127.0.0.1:3728/?demo=1) uses 21 fictionalized examples with 54 weeks of generated history in a separate development-only store. Project China uses Monday and Thursday as editable examples.
 - [Local tracker](http://127.0.0.1:3728/) starts with the browser's own guest data. Nothing uploads in preview mode.
 
 Tap the checkmark for a full completion. Tap the name or ellipsis for Partial, Missed, an optional reason, or Clear. Tap the dot grid to edit a date. The calendar shows full and half-filled days, outlined misses, crossed-out rest days and dim future dates. Manage opens the same form for edits as Add. The menu on each row includes moving, archiving, restoring and deleting. Deleting permanently removes associated check-ins.
 
-Stats uses Monday through Sunday in local time. Only scheduled days through today enter the denominator. Partial and missed entries break a streak. A blank today leaves the streak open until tomorrow. Streaks and lifetime totals refer to the current history even while viewing a prior week's percentages. Schedule edits start today and preserve earlier plans. If today was already recorded, its original category still receives that check-in. Existing completions before a habit's creation remain visible in lifetime totals.
+Stats uses Monday through Sunday in local time. Only scheduled days through today enter the denominator. Partial and missed entries break a streak. A blank today leaves the streak open until tomorrow. Streaks and lifetime totals refer to the current history even while viewing a prior week's percentages. Schedule edits start today and preserve earlier plans. If today was already recorded, its original category still receives that check-in. If a legacy check-in predates creation, tracking starts on the earliest recorded day. The original creation timestamp stays intact. Gaps count as unrecorded days.
 
 ## Storage and sync
 

@@ -8,6 +8,7 @@ export interface Plan {
   category: string
   criteria: string
   archived: boolean
+  pauses?: { start: DateKey; end: DateKey }[]
   recordedCategory?: string
 }
 

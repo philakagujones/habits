@@ -6,6 +6,7 @@ import type { Completions, DateKey, Habit } from '@/types'
 import GlassSurface from './GlassSurface'
 
 interface Props {
+  initialDay: string
   today: string
   habit: Habit
   completions: Completions
@@ -29,15 +30,22 @@ const MONTH_NAMES = [
 ]
 const DAY_LABELS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 
-export default function CalendarModal({ today: todayStr, habit, completions, onToggle, onClose }: Props) {
+export default function CalendarModal({
+  initialDay,
+  today: todayStr,
+  habit,
+  completions,
+  onToggle,
+  onClose,
+}: Props) {
   const today = localDate(todayStr)
-  const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1))
+  const [viewDate, setViewDate] = useState(localDate(initialDay.slice(0, 7) + '-01'))
 
   const year = viewDate.getFullYear()
   const month = viewDate.getMonth()
   const firstDayOfWeek = (new Date(year, month, 1).getDay() + 6) % 7
   const daysInMonth = new Date(year, month + 1, 0).getDate()
-  const canGoNext = viewDate < new Date(today.getFullYear(), today.getMonth(), 1)
+  const canGoNext = toDateKey(viewDate).slice(0, 7) < todayStr.slice(0, 7)
 
   const cells: (number | null)[] = [
     ...Array(firstDayOfWeek).fill(null),
@@ -62,15 +70,15 @@ export default function CalendarModal({ today: todayStr, habit, completions, onT
         >
           {/* Header */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 flex items-center justify-center rounded-xl text-lg shrink-0">
                 {habit.emoji}
               </div>
-              <p className="font-medium text-app-text">{habit.name}</p>
+              <p className="font-medium text-app-text wrap-anywhere">{habit.name}</p>
             </div>
             <button
               onClick={onClose}
-              className="w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:text-app-text transition-colors cursor-pointer"
+              className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-muted hover:text-app-text transition-colors cursor-pointer"
             >
               <svg
                 viewBox="0 0 24 24"

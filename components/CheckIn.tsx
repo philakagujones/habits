@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Entry, Habit } from '@/types'
-import { date, planAt, reasons } from '@/lib/streaks'
+import { date, dueCategory, planAt, reasons } from '@/lib/streaks'
 import GlassSurface from './GlassSurface'
 
 interface Props {
@@ -31,7 +31,7 @@ export default function CheckIn({ habit, day, entry, close, save }: Props) {
       >
         <div className="min-w-0 wrap-anywhere">
           <small className="text-muted">
-            {plan.category} · {date(day).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+            {dueCategory(habit, day, entry) ?? plan.category} · {date(day).toLocaleDateString(undefined, { dateStyle: 'medium' })}
           </small>
           <h2 className="font-serif text-3xl">{habit.name}</h2>
           <p className="text-sm">{plan.criteria}</p>

@@ -2,6 +2,7 @@ import { categories, defaultPlan, weekdays, shift, toDateKey, scheduled } from '
 import type { Habit, Snapshot } from '../types'
 
 const work = weekdays.slice(0, 5)
+const demoDays = 54 * 7 // Cover the full desktop Stats grid even on a Sunday.
 const samples: [string, string, number, number[]?, string?][] = [
   ['Bible study', '📖', 0, weekdays, 'Read six pages before work'],
   ['Morning prayer', '🙏', 0],
@@ -26,8 +27,8 @@ const samples: [string, string, number, number[]?, string?][] = [
   ['Weekly review', '📝', 4, [0]],
 ]
 
-export function sample(today: string): Snapshot {
-  const from = shift(today, -180)
+export function sample(today: string, daysBack = 180): Snapshot {
+  const from = shift(today, -daysBack)
   const habits = samples.map(([name, emoji, index, days = weekdays, criteria = ''], rank): Habit => ({
     id: 'test' + rank,
     createdOn: from,
@@ -42,14 +43,24 @@ export function sample(today: string): Snapshot {
 }
 
 // Loaded only by the local development preview. Never seed an account or guest store.
-export function demo() {
-  const today = toDateKey(new Date())
-  const data = sample(today)
-  for (const [index, h] of data.habits.entries()) {
-    const history = (data.completions[h.id] = {} as Snapshot['completions'][string])
-    for (let i = 0; i < 180; i++) {
+export function demo(saved?: Snapshot, today = toDateKey(new Date())) {
+  const seed = sample(today, demoDays - 1)
+  const data = saved ?? seed
+  for (const [index, h] of seed.habits.entries()) {
+    // Only extend existing examples backwards. Keep edits, cleared days and deletions.
+    const existing = saved?.habits.find((item) => item.id === h.id)
+    const before = existing?.createdOn
+    if (saved) {
+      if (!existing || existing.createdOn <= h.createdOn) continue
+      const original = existing.plans.find((plan) => plan.from === existing.createdOn)
+      if (original) original.from = h.createdOn
+      existing.createdOn = h.createdOn
+      existing.createdAt = h.createdAt
+    }
+    const history = (data.completions[h.id] ??= {})
+    for (let i = 0; i < demoDays; i++) {
       const day = shift(today, -i)
-      if (!scheduled(h, day)) continue
+      if ((before && day >= before) || history[day] || !scheduled(h, day)) continue
       if (!i) {
         if (index < 2) history[day] = true
         continue

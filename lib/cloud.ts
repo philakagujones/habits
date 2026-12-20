@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Change, Entry, Habit, Snapshot } from '@/types'
-import { empty, sorted } from './storage'
+import { empty, includeBackfills, sorted } from './storage'
 import { toDateKey } from './streaks'
 
 type HabitRow = Pick<Habit, 'id' | 'name' | 'emoji' | 'color' | 'plans'> & {
@@ -63,7 +63,7 @@ export async function download(db: SupabaseClient, owner: string): Promise<Snaps
   }
   for (const r of full) add(r, true)
   for (const r of exceptions) add(r, r.reason ? { status: r.status, reason: r.reason } : { status: r.status })
-  return data
+  return includeBackfills(data)
 }
 
 // Consolidate offline edits to the same row. Replaying a batch after a lost

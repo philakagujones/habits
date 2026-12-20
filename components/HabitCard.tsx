@@ -35,7 +35,9 @@ export default function HabitCard({ habit, today, completions, onToggle, details
                   {[entry.status, entry.reason].filter(Boolean).join(' · ')}
                 </span>
               ) : current ? (
-                "Don't lose your streak!"
+                plan.days.length === 7
+                  ? `Don't lose your ${current} day streak!`
+                  : `Don't lose your streak! ${current} in a row.`
               ) : (
                 'Start your streak'
               )}

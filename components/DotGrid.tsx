@@ -8,7 +8,6 @@ const DOT = 10
 const GAP = 3
 const COL = DOT + GAP
 const MIN_COLS = 4
-const MAX_COLS = 30
 
 const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
@@ -16,10 +15,21 @@ interface Props {
   habit: Habit
   today: string
   completions: Completions
-  onClick?: () => void
+  maxWeeks?: number
+  year?: string
+  anchor?: string
+  onClick?: (day?: string) => void
 }
 
-export default function DotGrid({ habit, today: todayStr, completions, onClick }: Props) {
+export default function DotGrid({
+  habit,
+  today: todayStr,
+  completions,
+  maxWeeks = 30,
+  year,
+  anchor = todayStr,
+  onClick,
+}: Props) {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const [numCols, setNumCols] = useState(26)
 
@@ -33,7 +43,7 @@ export default function DotGrid({ habit, today: todayStr, completions, onClick }
 
       if (w > 0) {
         const colsThatFit = Math.floor((w + GAP) / COL)
-        setNumCols(Math.max(MIN_COLS, Math.min(MAX_COLS, colsThatFit)))
+        setNumCols(Math.max(MIN_COLS, Math.min(maxWeeks, colsThatFit)))
       }
     }
 
@@ -43,22 +53,21 @@ export default function DotGrid({ habit, today: todayStr, completions, onClick }
     ro.observe(el)
 
     return () => ro.disconnect()
-  }, [])
+  }, [maxWeeks])
 
   const { color } = habit
   const today = date(todayStr)
-  const start = date(monday(todayStr))
-  start.setDate(start.getDate() - (numCols - 1) * 7)
+  const start = date(monday(year ? year + '-01-01' : anchor))
+  if (!year) start.setDate(start.getDate() - (numCols - 1) * 7)
+  const end = year ? date(year + '-12-31') : date(anchor)
 
   // Build a flat list of days, padded so the last partial week is complete
   const days: Date[] = []
   const cursor = new Date(start)
 
-  while (cursor <= today || days.length % 7 !== 0) {
+  while (cursor <= end || days.length % 7 !== 0) {
     days.push(new Date(cursor))
     cursor.setDate(cursor.getDate() + 1)
-
-    if (cursor > today && days.length % 7 === 0) break
   }
 
   // Group into week columns
@@ -73,7 +82,7 @@ export default function DotGrid({ habit, today: todayStr, completions, onClick }
 
   weeks.forEach((week, wi) => {
     week.forEach((day) => {
-      if (day.getDate() === 1 && day <= today && !seenCols.has(wi)) {
+      if (day.getDate() === 1 && day <= end && !seenCols.has(wi)) {
         labels.push({ colIdx: wi, name: MONTH_NAMES[day.getMonth()] })
         seenCols.add(wi)
       }
@@ -85,7 +94,7 @@ export default function DotGrid({ habit, today: todayStr, completions, onClick }
   return (
     <div
       ref={wrapperRef}
-      onClick={onClick}
+      onClick={(e) => onClick?.((e.target as HTMLElement).dataset.day)}
       role="button"
       tabIndex={0}
       aria-label={'History for ' + habit.name}
@@ -95,7 +104,7 @@ export default function DotGrid({ habit, today: todayStr, completions, onClick }
           onClick?.()
         }
       }}
-      className={`w-full min-w-0${onClick ? ' cursor-pointer select-none' : ''}`}
+      className={`w-full min-w-0 ${year ? 'overflow-x-auto' : ''}${onClick ? ' cursor-pointer select-none' : ''}`}
     >
       <div style={{ width: totalWidth, maxWidth: '100%', marginInline: 'auto' }}>
         {/* Month label row */}
@@ -145,8 +154,10 @@ export default function DotGrid({ habit, today: todayStr, completions, onClick }
                 return (
                   <div
                     key={di}
+                    data-day={k <= todayStr ? k : undefined}
                     title={k + ' · ' + status}
                     style={{
+                      visibility: year && !k.startsWith(year) ? 'hidden' : undefined,
                       width: DOT,
                       height: DOT,
                       borderRadius: '50%',

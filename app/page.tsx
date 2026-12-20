@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AddHabitModal from '@/components/AddHabitModal'
 import BottomNav from '@/components/BottomNav'
 import CalendarModal from '@/components/CalendarModal'
@@ -11,7 +11,7 @@ import ManageView from '@/components/ManageView'
 import StatsView from '@/components/StatsView'
 import { useHabits } from '@/hooks/useHabits'
 import { toDateKey } from '@/lib/streaks'
-import type { Habit } from '@/types'
+import type { Entry, Habit } from '@/types'
 
 type View = 'home' | 'stats' | 'manage'
 
@@ -24,9 +24,12 @@ export default function Page() {
 function Tracker({ model }: { model: ReturnType<typeof useHabits> }) {
   const [view, setView] = useState<View>('home')
   const [editor, setEditor] = useState<Habit | 'new' | null>(null)
-  const [calendarId, history] = useState('')
+  const [calendarView, setCalendarView] = useState<{ id: string; day: string } | null>(null)
   const [detail, setDetail] = useState<{ id: string; day: string } | null>(null)
   const [today, setToday] = useState(() => toDateKey(new Date()))
+  function history(id: string, day = today) {
+    setCalendarView({ id, day })
+  }
   useEffect(() => {
     function refresh() {
       setToday(toDateKey(new Date()))
@@ -36,7 +39,7 @@ function Tracker({ model }: { model: ReturnType<typeof useHabits> }) {
       if (detail) setDetail(null)
       else {
         setEditor(null)
-        history('')
+        setCalendarView(null)
       }
     }
     const timer = setInterval(refresh, 15000)
@@ -49,12 +52,20 @@ function Tracker({ model }: { model: ReturnType<typeof useHabits> }) {
     }
   }, [detail])
   const { habits, completions } = model.data
-  const calendar = habits.find((h) => h.id === calendarId)
+  const previous = useRef(new Map<string, { day: string; entry: Entry }>())
+  function toggle(id: string) {
+    const entry = completions[id]?.[today]
+    const saved = previous.current.get(id)
+    if (entry && entry !== true) previous.current.set(id, { day: today, entry })
+    else previous.current.delete(id)
+    model.check(id, today, entry !== true ? true : saved?.day === today ? saved.entry : null)
+  }
+  const calendar = habits.find((h) => h.id === calendarView?.id)
   const target = habits.find((h) => h.id === detail?.id)
   const status = model.status
   return (
     <div className="flex flex-col h-full items-center">
-      <div className="flex flex-col h-full w-full max-w-sm">
+      <div className={`flex flex-col h-full w-full max-w-sm ${view === 'stats' ? 'lg:max-w-[800px]' : ''}`}>
         {status === 'offline' && (
           <button className="text-xs !pt-3" onClick={model.sync}>
             Offline or unable to sync · Retry
@@ -84,7 +95,7 @@ function Tracker({ model }: { model: ReturnType<typeof useHabits> }) {
                 habits={habits}
                 completions={completions}
                 today={today}
-                onToggle={(id) => model.check(id, today, completions[id]?.[today] === true ? null : true)}
+                onToggle={toggle}
                 details={(id) => setDetail({ id, day: today })}
                 onCalendarOpen={history}
               />
@@ -92,7 +103,13 @@ function Tracker({ model }: { model: ReturnType<typeof useHabits> }) {
           </>
         )}
         {view === 'stats' && (
-          <StatsView habits={habits} completions={completions} today={today} history={history} />
+          <StatsView
+            habits={habits}
+            completions={completions}
+            today={today}
+            history={history}
+            review={setDetail}
+          />
         )}
         {view === 'manage' && <ManageView model={model} today={today} edit={setEditor} history={history} />}
       </div>
@@ -110,13 +127,14 @@ function Tracker({ model }: { model: ReturnType<typeof useHabits> }) {
           onClose={() => setEditor(null)}
         />
       )}
-      {calendar && (
+      {calendar && calendarView && (
         <CalendarModal
+          initialDay={calendarView.day}
           habit={calendar}
           today={today}
           completions={completions}
           onToggle={(day) => setDetail({ id: calendar.id, day })}
-          onClose={() => history('')}
+          onClose={() => setCalendarView(null)}
         />
       )}
       {detail && target && (
@@ -126,6 +144,7 @@ function Tracker({ model }: { model: ReturnType<typeof useHabits> }) {
           entry={completions[detail.id]?.[detail.day]}
           close={() => setDetail(null)}
           save={(entry) => {
+            if (detail.day === today) previous.current.delete(detail.id)
             model.check(detail.id, detail.day, entry)
             setDetail(null)
           }}

@@ -46,7 +46,7 @@ export function defaultPlan(from: DateKey): Plan {
   return { from, days: weekdays, start: '', end: '', category: 'Other', criteria: '', archived: false }
 }
 
-// Newest first. A legacy habit has no plans and was daily from creation.
+// Before the first saved plan, legacy habits were daily from their tracking start.
 export function planAt(h: Habit, day: DateKey) {
   return h.plans.find((p) => p.from <= day) ?? defaultPlan(h.createdOn)
 }
@@ -60,7 +60,7 @@ export function revise(h: Habit, next: Plan, today: DateKey, recorded?: Entry): 
   return { ...h, plans: [plan, ...h.plans.filter((p) => p.from < today)] }
 }
 
-function dueCategory(h: Habit, day: DateKey, entry?: Entry) {
+export function dueCategory(h: Habit, day: DateKey, entry?: Entry) {
   const plan = planAt(h, day)
   if (entry && plan.from === day && plan.recordedCategory) return plan.recordedCategory
   return scheduled(h, day) ? plan.category : null
@@ -71,6 +71,7 @@ export function scheduled(h: Habit, day: DateKey) {
   return (
     day >= h.createdOn &&
     !p.archived &&
+    !p.pauses?.some((pause) => pause.start <= day && day <= pause.end) &&
     (!p.start || day >= p.start) &&
     (!p.end || day <= p.end) &&
     p.days.includes(date(day).getDay())
@@ -108,28 +109,49 @@ function count(map: Map<string, Tally>, key: string, entry?: Entry) {
 }
 
 export function weekly(habits: Habit[], all: Completions, start: DateKey, today: DateKey) {
+  const sunday = shift(start, 6)
+  return summarize(habits, all, start, sunday < today ? sunday : today)
+}
+
+export function summarize(habits: Habit[], all: Completions, start: DateKey, end: DateKey) {
   const byCategory = new Map<string, Tally>()
   const byHabit = new Map<string, Tally>()
   const why = new Map<string, number>()
-  let partial = 0,
-    missed = 0,
-    unrecorded = 0
-  for (let i = 0; i < 7; i++) {
-    const day = shift(start, i)
-    if (day > today) break
+  let done = 0,
+    partial = 0,
+    missed = 0
+  const misses = new Map<Habit, number>()
+  const blanks: { habit: Habit; day: string }[] = []
+  for (let day = start; day <= end; day = shift(day, 1)) {
     for (const h of habits) {
       const entry = all[h.id]?.[day]
       const category = dueCategory(h, day, entry)
       if (!category) continue
       count(byCategory, category, entry)
       count(byHabit, h.id, entry)
-      if (!entry) unrecorded++
-      else if (entry !== true) {
+      if (entry === true) done++
+      else if (!entry) {
+        blanks.push({ habit: h, day })
+      } else {
         if (entry.status === 'partial') partial++
-        else missed++
+        else {
+          missed++
+          misses.set(h, (misses.get(h) ?? 0) + 1)
+        }
         if (entry.reason) why.set(entry.reason, (why.get(entry.reason) ?? 0) + 1)
       }
     }
   }
-  return { byCategory, byHabit, partial, missed, unrecorded, why: [...why].sort((a, b) => b[1] - a[1]) }
+  const due = done + partial + missed + blanks.length
+  return {
+    rate: due ? Math.round((done / due) * 100) : null,
+    misses,
+    blanks,
+    byCategory,
+    byHabit,
+    partial,
+    missed,
+    unrecorded: blanks.length,
+    why: [...why].sort((a, b) => b[1] - a[1]),
+  }
 }

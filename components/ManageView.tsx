@@ -26,6 +26,9 @@ export default function ManageView({ model, today, edit, history }: Props) {
   }
   function card(h: Habit, i: number) {
     const p = planAt(h, today)
+    const pause = p.pauses
+      ?.filter((item) => item.end >= today)
+      .sort((a, b) => a.start.localeCompare(b.start))[0]
     return (
       <GlassSurface key={h.id} className="!px-4 !py-3">
         <div className="flex items-center gap-2">
@@ -42,6 +45,13 @@ export default function ManageView({ model, today, edit, history }: Props) {
                       .filter((d) => p.days.includes(d))
                       .map((d) => ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][d])
                       .join(' ')}
+                {pause && (
+                  <span className="block mt-1 text-app-text">
+                    {pause.start <= today
+                      ? 'Paused through ' + pause.end
+                      : 'Pause · ' + pause.start + ' – ' + pause.end}
+                  </span>
+                )}
               </span>
             </span>
           </button>

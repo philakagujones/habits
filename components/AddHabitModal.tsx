@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { COLORS, EMOJIS } from '@/lib/constants'
 import type { Entry, Habit } from '@/types'
-import { categories, defaultPlan, planAt, revise, weekdays } from '@/lib/streaks'
+import { categories, date, defaultPlan, planAt, revise, shift, weekdays } from '@/lib/streaks'
 import GlassSurface from './GlassSurface'
 
 interface Props {
@@ -19,10 +19,34 @@ export default function AddHabitModal({ onSave, onClose, today, habit, recorded,
   const [name, setName] = useState(habit?.name ?? '')
   const [selectedEmoji, setSelectedEmoji] = useState(habit?.emoji ?? EMOJIS[0])
   const [selectedColor, setSelectedColor] = useState(habit?.color ?? COLORS[0])
-  const [plan, setPlan] = useState(() => (habit ? planAt(habit, today) : defaultPlan(today)))
+  const original = habit && planAt(habit, today)
+  const [plan, setPlan] = useState(() => original ?? defaultPlan(today))
   const [customOpen, setCustomOpen] = useState(false)
-  const invalidDates = !!(plan.start && plan.end && plan.end < plan.start)
-  const valid = plan.days.length && !invalidDates && plan.category.trim()
+  const pauses = plan.pauses?.filter((p) => p.end >= today) ?? []
+  const [pauseStart, setPauseStart] = useState('')
+  const [pauseEnd, setPauseEnd] = useState('')
+  const earliest = recorded ? shift(today, 1) : today
+  let pauseError = ''
+  if (pauseStart || pauseEnd) {
+    if (!pauseStart || !pauseEnd) pauseError = 'Choose both dates for the pause.'
+    else if (pauseStart < earliest) pauseError = 'Choose a date on or after ' + earliest + '.'
+    else if (pauseEnd < pauseStart) pauseError = 'The last day must be on or after the first day.'
+    else if (pauses.some((p) => pauseStart <= p.end && pauseEnd >= p.start))
+      pauseError = 'These dates overlap an existing pause.'
+  }
+  const first = plan.start > today ? plan.start : today
+  const scheduleChanged =
+    !original || plan.start !== original.start || plan.end !== original.end || plan.days !== original.days
+  let dateError = ''
+  if (plan.start && plan.start < today && plan.start !== original?.start)
+    dateError = 'Choose today or a later start date.'
+  else if (plan.end && scheduleChanged) {
+    const weekday = date(first).getDay()
+    if (plan.end < first) dateError = 'End date must be on or after ' + first + '.'
+    else if (plan.days.length && !plan.days.some((day) => shift(first, (day - weekday + 7) % 7) <= plan.end))
+      dateError = 'Select a weekday that falls within these dates.'
+  }
+  const valid = plan.days.length && !dateError && !pauseError && plan.category.trim()
   const inputRef = useRef<HTMLInputElement>(null)
 
   function handleSave() {
@@ -44,6 +68,7 @@ export default function AddHabitModal({ onSave, onClose, today, habit, recorded,
         { ...base, name: trimmed, emoji: selectedEmoji, color: selectedColor },
         {
           ...plan,
+          pauses: pauseStart ? [...pauses, { start: pauseStart, end: pauseEnd }] : pauses,
           category: plan.category.trim(),
           criteria: plan.criteria.trim(),
         },
@@ -184,6 +209,7 @@ export default function AddHabitModal({ onSave, onClose, today, habit, recorded,
                     {field}
                     <input
                       type="date"
+                      min={field === 'start' ? today : first}
                       className="field"
                       value={plan[field]}
                       onChange={(e) => setPlan({ ...plan, [field]: e.target.value })}
@@ -192,7 +218,64 @@ export default function AddHabitModal({ onSave, onClose, today, habit, recorded,
                 ))}
               </div>
             </details>
-            {invalidDates && <small>End date must be on or after start.</small>}
+            {dateError && <small>{dateError}</small>}
+            <details open={!!pauses.length || !!pauseStart || !!pauseEnd}>
+              <summary className="text-sm font-medium cursor-pointer">Planned pauses</summary>
+              <p className="text-xs text-muted mt-2">
+                Paused days don’t count towards your streak or completion rate. Tracking resumes the day after
+                the pause.
+              </p>
+              {pauses.map((pause) => (
+                <div className="flex gap-2 text-xs items-center justify-between my-2" key={pause.start}>
+                  <span>
+                    {pause.start} – {pause.end}
+                  </span>
+                  <button
+                    className="text-sm underline py-2"
+                    onClick={() => setPlan({ ...plan, pauses: pauses.filter((p) => p !== pause) })}
+                  >
+                    {pause.start <= today ? 'Resume today' : 'Remove'}
+                  </button>
+                </div>
+              ))}
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                <label className="field-label">
+                  Pause from
+                  <input
+                    type="date"
+                    className="field"
+                    value={pauseStart}
+                    min={earliest}
+                    onChange={(e) => setPauseStart(e.target.value)}
+                  />
+                </label>
+                <label className="field-label">
+                  Pause through
+                  <input
+                    type="date"
+                    className="field"
+                    value={pauseEnd}
+                    min={pauseStart || earliest}
+                    onChange={(e) => setPauseEnd(e.target.value)}
+                  />
+                </label>
+              </div>
+              {recorded && (
+                <small className="text-muted">Today is recorded. You can pause from tomorrow.</small>
+              )}
+              {pauseError && <small className="block mt-1">{pauseError}</small>}
+              {(pauseStart || pauseEnd) && (
+                <button
+                  className="text-xs underline py-2"
+                  onClick={() => {
+                    setPauseStart('')
+                    setPauseEnd('')
+                  }}
+                >
+                  Clear dates
+                </button>
+              )}
+            </details>
             {habit && (
               <small className="text-muted">Changes apply from today. Earlier days stay the same.</small>
             )}

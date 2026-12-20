@@ -108,7 +108,7 @@ export function useHabits() {
       const owner = 'demo'
       void import('../tests/sample').then(({ demo }) => {
         try {
-          const data = localStorage.getItem(storageKey(owner)) ? load(owner) : demo()
+          const data = demo(localStorage.getItem(storageKey(owner)) ? load(owner) : undefined)
           publish({ owner, user: null, data, status: 'local' })
         } catch {
           publish({ owner, user: null, data: empty(), status: 'storage' })
