@@ -1,25 +1,35 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { toDateKey } from '@/lib/streaks'
-import type { Completions } from '@/types'
+import { toDateKey, date, scheduled, monday } from '@/lib/streaks'
+import type { Completions, Habit } from '@/types'
 
 const DOT = 10
 const GAP = 3
 const COL = DOT + GAP
 const MIN_COLS = 4
-const MAX_COLS = 30
 
 const MONTH_NAMES = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
 interface Props {
-  habitId: string
-  color: string
+  habit: Habit
+  today: string
   completions: Completions
-  onClick?: () => void
+  maxWeeks?: number
+  year?: string
+  anchor?: string
+  onClick?: (day?: string) => void
 }
 
-export default function DotGrid({ habitId, color, completions, onClick }: Props) {
+export default function DotGrid({
+  habit,
+  today: todayStr,
+  completions,
+  maxWeeks = 30,
+  year,
+  anchor = todayStr,
+  onClick,
+}: Props) {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const [numCols, setNumCols] = useState(26)
 
@@ -33,7 +43,7 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
 
       if (w > 0) {
         const colsThatFit = Math.floor((w + GAP) / COL)
-        setNumCols(Math.max(MIN_COLS, Math.min(MAX_COLS, colsThatFit)))
+        setNumCols(Math.max(MIN_COLS, Math.min(maxWeeks, colsThatFit)))
       }
     }
 
@@ -43,25 +53,21 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
     ro.observe(el)
 
     return () => ro.disconnect()
-  }, [])
+  }, [maxWeeks])
 
-  const today = new Date()
-  const todayStr = toDateKey(today)
-
-  // Align start to the most recent Sunday, then go back (numCols - 1) more weeks
-  const start = new Date(today)
-  while (start.getDay() !== 0) start.setDate(start.getDate() - 1)
-  start.setDate(start.getDate() - (numCols - 1) * 7)
+  const { color } = habit
+  const today = date(todayStr)
+  const start = date(monday(year ? year + '-01-01' : anchor))
+  if (!year) start.setDate(start.getDate() - (numCols - 1) * 7)
+  const end = year ? date(year + '-12-31') : date(anchor)
 
   // Build a flat list of days, padded so the last partial week is complete
   const days: Date[] = []
   const cursor = new Date(start)
 
-  while (cursor <= today || days.length % 7 !== 0) {
+  while (cursor <= end || days.length % 7 !== 0) {
     days.push(new Date(cursor))
     cursor.setDate(cursor.getDate() + 1)
-
-    if (cursor > today && days.length % 7 === 0) break
   }
 
   // Group into week columns
@@ -75,8 +81,8 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
   const seenCols = new Set<number>()
 
   weeks.forEach((week, wi) => {
-    week.forEach(day => {
-      if (day.getDate() === 1 && day <= today && !seenCols.has(wi)) {
+    week.forEach((day) => {
+      if (day.getDate() === 1 && day <= end && !seenCols.has(wi)) {
         labels.push({ colIdx: wi, name: MONTH_NAMES[day.getMonth()] })
         seenCols.add(wi)
       }
@@ -88,8 +94,17 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
   return (
     <div
       ref={wrapperRef}
-      onClick={onClick}
-      className={`w-full min-w-0${onClick ? ' cursor-pointer select-none' : ''}`}
+      onClick={(e) => onClick?.((e.target as HTMLElement).dataset.day)}
+      role="button"
+      tabIndex={0}
+      aria-label={'History for ' + habit.name}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onClick?.()
+        }
+      }}
+      className={`w-full min-w-0 ${year ? 'overflow-x-auto' : ''}${onClick ? ' cursor-pointer select-none' : ''}`}
     >
       <div style={{ width: totalWidth, maxWidth: '100%', marginInline: 'auto' }}>
         {/* Month label row */}
@@ -99,7 +114,7 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
               key={colIdx}
               style={{
                 position: 'absolute',
-                left: colIdx * COL,
+                left: Math.min(colIdx * COL, totalWidth - 20),
                 fontSize: 9,
                 color: 'var(--muted)',
                 fontWeight: 400,
@@ -127,21 +142,43 @@ export default function DotGrid({ habitId, color, completions, onClick }: Props)
               {week.map((day, di) => {
                 const k = toDateKey(day)
                 const isFuture = day > today
-                const isDone = !isFuture && !!completions[habitId]?.[k]
+                const entry = completions[habit.id]?.[k]
+                const due = scheduled(habit, k)
+                const status = isFuture
+                  ? 'future'
+                  : entry === true
+                    ? 'completed'
+                    : (entry?.status ?? (due ? 'unrecorded' : 'rest'))
                 const isToday = k === todayStr
 
                 return (
                   <div
                     key={di}
+                    data-day={k <= todayStr ? k : undefined}
+                    title={k + ' · ' + status}
                     style={{
+                      visibility: year && !k.startsWith(year) ? 'hidden' : undefined,
                       width: DOT,
                       height: DOT,
                       borderRadius: '50%',
                       flexShrink: 0,
-                      backgroundColor: isDone ? color : 'var(--dot-empty)',
+                      background:
+                        status === 'completed'
+                          ? color
+                          : status === 'partial'
+                            ? 'linear-gradient(90deg,' + color + ' 50%,var(--dot-empty) 50%)'
+                            : status === 'rest' || status === 'missed'
+                              ? 'transparent'
+                              : 'var(--dot-empty)',
+                      border:
+                        status === 'missed'
+                          ? '1.5px solid ' + color
+                          : status === 'rest'
+                            ? '1px solid var(--border)'
+                            : undefined,
                       outline: isToday ? `2px solid ${color}` : undefined,
                       outlineOffset: isToday ? 1 : undefined,
-                      opacity: isFuture ? 0.3 : 1,
+                      opacity: isFuture ? 0.3 : status === 'rest' ? 0.55 : 1,
                       transition: 'background-color 0.3s',
                     }}
                   />

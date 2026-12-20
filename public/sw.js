@@ -1,57 +1,54 @@
-const STATIC_CACHE = 'habits-static-v2'
-const DYNAMIC_CACHE = 'habits-dynamic-v2'
+// Keep the current and previous app shell available during an update.
+// Personal check-ins live in localStorage. Never cache API or OAuth responses.
+const STATIC = 'habits-static-v2'
+const SHELL = 'habits-dynamic-v2'
 
-self.addEventListener('install', () => {
-  self.skipWaiting()
-})
-
-self.addEventListener('activate', event => {
+self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys
-          .filter(k => k !== STATIC_CACHE && k !== DYNAMIC_CACHE)
-          .map(k => caches.delete(k))
-      ))
-      .then(() => self.clients.claim())
+    (async () => {
+      const response = await fetch('/', { cache: 'reload' })
+      if (!response.ok || response.redirected) throw Error('Shell unavailable')
+      const html = await response.clone().text()
+      const assets = [
+        ...new Set([...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map((m) => m[1])),
+      ]
+      if (!assets.length) throw Error('Missing application assets')
+      const cache = await caches.open(STATIC)
+      await cache.addAll(assets)
+      await (await caches.open(SHELL)).put('/', response)
+    })(),
   )
 })
 
-self.addEventListener('fetch', event => {
-  const { request } = event
-  if (request.method !== 'GET') return
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
 
-  const url = new URL(request.url)
-
-  // Skip all caching on localhost — dev bundles are not content-hashed so
-  // cache-first would serve stale code after every rebuild.
-  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return
-
-  // Cache-first for Next.js static bundles (content-hashed in production)
+self.addEventListener('fetch', (event) => {
+  const req = event.request
+  const url = new URL(req.url)
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return
   if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
-      caches.open(STATIC_CACHE).then(cache =>
-        cache.match(request).then(cached => {
-          if (cached) return cached
-          return fetch(request).then(response => {
-            cache.put(request, response.clone())
-            return response
-          })
-        })
-      )
-    )
-    return
-  }
-
-  // Network-first for everything else; fall back to cache when offline
-  event.respondWith(
-    fetch(request)
-      .then(response => {
-        if (response.ok && request.mode === 'navigate') {
-          caches.open(DYNAMIC_CACHE).then(cache => cache.put(request, response.clone()))
-        }
+      (async () => {
+        const cache = await caches.open(STATIC)
+        const hit = await cache.match(req)
+        if (hit) return hit
+        const response = await fetch(req)
+        if (response.ok) await cache.put(req, response.clone()).catch(() => {})
         return response
-      })
-      .catch(() => caches.match(request))
-  )
+      })(),
+    )
+  } else if (req.mode === 'navigate' && url.pathname === '/' && !url.search) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(SHELL)
+        try {
+          const response = await fetch(req)
+          if (response.ok && !response.redirected) await cache.put('/', response.clone()).catch(() => {})
+          return response
+        } catch {
+          return (await cache.match('/')) || Response.error()
+        }
+      })(),
+    )
+  }
 })
